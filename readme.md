@@ -1,54 +1,34 @@
 # Kobold Clash
 
-A 2D roguelike dungeon crawler built from scratch in Python and Pygame, with no game engine, Entity Component System or physics library. Pathfinding, lighting, level generation, enemy AI, save/load and the effect system are all hand-written.
+A 2D roguelike dungeon crawler built from scratch in Python and Pygame, with no game engine, ECS or physics library. Pathfinding, lighting, level generation, enemy AI, save/load and the effect system are all hand-written.
 
-<<<<<<< Updated upstream
-I started this in August 2024 and have kept working on it since, on and off, treating it partly as a real product I'd like to eventually release, and partly as a space to practice building and maintaining a codebase the way I would at work — with tests, PR-style self-review, and refactors instead of rewrites.
-
----
-## How to Run
-## How to Run
-
-* **Prerequisites:** Python 3.11+ and Pip must be installed in advance.
-* **Install dependencies:**
-  ```powershell
-  # Windows (Python Launcher)
-  py -m pip install -r requirements.txt
-
-  # macOS / Linux
-  python3 -m pip install -r requirements.txt
-  
-* To run the game run py main.py
-* To run the test suite py -m pytest
----
-=======
-I started this in August 2024 and have kept building on it since whenever I have time. It's partly a game I'd like to release, and partly a place to practise maintaining a large codebase the way I would at work.
->>>>>>> Stashed changes
+I started this in August 2024 and have kept building on it since. It's partly a game I'd like to release, and partly a place to practise maintaining a large codebase the way I would at work,
 
 ## Why build the engine instead of using one
 
 I wanted to understand the problems an engine solves for you instead of relying on the solution. A* for 100+ enemies without stutter, fog-of-war that doesn't leak through corners, and saving a deeply interconnected world without corrupting it are all easy to wave away with "the engine handles that." Here I couldn't.
 
-The trade-off is real: this took much longer than using Godot or Unity, and the older systems (inventory and weapons, in particular) show it. I'd rather that be visible than hidden. But newer systems shows the payoff and how much this project has taught me.
+The trade-off is real: this took much longer than using Godot or Unity, and the older systems (inventory and weapons, in particular) show it. But the newer systems like the enemy AI system shows why it was worth it and how much I have learnt from this project.
 
 ## What's in the game
 
-- **Cached Raycaster** The raycaster is central and used throughout the engine, therefore optimising it as much as possible has been critical
-- **Two dungeon types**, the Ancient Tomb and the Crystal Caverns, each with its own enemies, decorations, traps and tile set, built on shared systems
-- **Procedurally generated levels** from cellular automata, noise maps and room generators, with lakes, loot rooms and boss rooms
-- **A large enemy roster** with composable behaviours and abilities: skeletons, dwellers, void spawn, elementals and mythical bosses
-- **Combat** with melee, ranged and magic weapons, shields, bombs, rune system and 
+- **Two dungeon types**, the Ancient Tomb and the Crystal Caverns, each with its own enemies, decorations, traps and tile set
+- **Procedurally generated levels** with lakes, loot rooms and boss rooms
+- **A large enemy roster:** skeletons, dwellers, void spawn, elementals and mythical bosses
+- **Combat** with melee, ranged and magic weapons, shields, bombs and a rune system
 - **Shrines, traps, chests, levers and portals** to interact with
-- **26 unique status effects** that interact with each other (a wet enemy that is immune to fire but vulnerable to electricity)
-- **Save/load** across every subsystem using a centralised handler
-- **A minimap, inventory UI and HUD**
-- **Dynamic lighting** Explosions, projetiles, player and moving light sources are all tracked in real time
-- **Spatially aware AI** Enemies are aware of the environment and will adapt to player actions, state and behavior
-- **Game Master** The awakening is resposible for creating the player experience and will alter the dungeon depending on player actions
-- **Custom font engine** Responsible for rendering all text dynamically in the game based on different pixel art sheet, will dynamically change with status effects
-- **Particle engine** Thousands of particles are lazily loaded and can be activated for example on impacting a wall or from a fire
-- **Noise engine** Sound is dynamically created by player actions and travels across the dungeon
+- **26 status effects** that interact with each other
+- **A minimap, inventory and HUD**, plus save/load
 
+## Engine systems
+
+- **Raycaster:** drives visibility, lighting and the minimap, and caches active tiles so it can run every frame
+- **Spatially aware AI:** enemies read the environment and adapt to the player's actions, state and behaviour
+- **The Awakening:** an AI director that shapes the player's experience by changing the dungeon in response to what they do
+- **Dynamic lighting:** explosions, projectiles, the player and moving light sources are tracked in real time
+- **Particle engine:** particles are loaded lazily and triggered by events such as wall impacts or fire
+- **Clatter:** noise made by the player travels through the dungeon and draws enemies in
+- **Font engine:** renders all text from pixel-art sheets and changes style with status effects
 
 ## Systems worth looking at
 
@@ -100,7 +80,6 @@ pytest
 pytest --cov      # coverage report
 ```
 
-<!-- TODO: add the coverage percentage, e.g. "Current coverage: NN%" -->
 
 ## Running the game
 
@@ -109,12 +88,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-<!-- TODO: Python version, controls, and whether a packaged build exists (main.spec suggests PyInstaller) -->
-
 ## Project structure
-
-<details>
-<summary>Show structure</summary>
 
 ```
 Kobold_Clash/
@@ -132,10 +106,7 @@ Kobold_Clash/
 └── main.py
 ```
 
-</details>
-
 ## State of the codebase
 
 - **Newer systems** (enemy AI, lighting, tiles, effects, registries) reflect how I design now.
 - **Older systems** (inventory, weapons) are due for refactoring and show where the project started.
-- Known bugs and next steps are in `bugs.md`. 
