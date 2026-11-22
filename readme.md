@@ -26,7 +26,7 @@ The trade-off is real: this took much longer than using Godot or Unity, and the 
 - **Spatially aware AI:** enemies read the environment and adapt to the player's actions, state and behaviour
 - **The Awakening:** an AI director that shapes the player's experience by changing the dungeon in response to what they do
 - **Dynamic lighting:** explosions, projectiles, the player and moving light sources are tracked in real time
-- **Particle engine:** particles are loaded lazily and triggered by events such as wall impacts or fire
+- **Particle engine:** a pre-allocated pool of 200 particles that grows on demand, so effects like wall impacts and fire never allocate during a frame
 - **Clatter:** noise made by the player travels through the dungeon and draws enemies in
 - **Font engine:** renders all text from pixel-art sheets and changes style with status effects
 

@@ -9,7 +9,7 @@ class Particle_Handler:
          self.particle_pool = []
          self.active_particles = []
          self.index = 0
-         self.Spawn_Particles(2000)
+         self.Spawn_Particles(200)
 
          self.particle_movement_patterns = {
              keys.dash_particle : Particle_Patterns.Dash_Particle,
