@@ -48,6 +48,7 @@ class Decoration_Handler():
     
 
     def Save_Decoration_Data(self):
+        self.saved_data.clear()
         for decoration in self.decorations:
             decoration.Save_Data()
             self.saved_data[decoration.ID] = decoration.saved_data
@@ -55,11 +56,6 @@ class Decoration_Handler():
     def Load_Data(self, data):
         self.decoration_spawner.Get_Dungeon_Type()
         self.spawn_methods = self.decoration_spawner.All_Spawn_Methods()
-        # Check if the decoration spawner is initialised
-        if not self.initalised:
-            self.Initialise()
-
-        self.decoration_spawner.Get_Dungeon_Type()
         for ID, item_data in data.items():
             if not item_data:
                 continue

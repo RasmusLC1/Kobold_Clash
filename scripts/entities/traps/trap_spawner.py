@@ -49,6 +49,7 @@ class Trap_Spawner():
             trap = cls(self.game, pos, trap_type)
         else:
             trap = cls(self.game, pos)
+        trap.trap_type = trap_type
 
         if data:
             trap.Load_Data(data)

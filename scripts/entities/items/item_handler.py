@@ -19,6 +19,7 @@ class Item_Handler():
 
 
     def Save_Item_Data(self):
+        self.saved_data.clear()
         for item in self.items:
             item.Save_Data()
             self.saved_data[item.ID] = item.saved_data

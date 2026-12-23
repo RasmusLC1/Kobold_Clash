@@ -20,6 +20,7 @@ class Trap_Handler:
 
 
     def Save_Trap_Data(self):
+        self.saved_data.clear()
         for trap in self.traps:
             trap.Save_Data()
             self.saved_data[trap.ID] = trap.saved_data
@@ -32,7 +33,7 @@ class Trap_Handler:
         for item_id, item_data in data.items():
             if not item_data:
                 continue
-            type = item_data[keys.type]
+            type = item_data.get('trap_type', item_data[keys.type])
             pos = item_data[keys.pos]
             try: 
                 self.trap_spawner.Spawn_Traps(pos, type, item_data)

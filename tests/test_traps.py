@@ -52,7 +52,7 @@ def mock_game():
     # Mock player entity with explicit attributes
     player = MagicMock()
     player.type = keys.player
-    player.category = keys.creature
+    player.category = keys.player
     player.pos = [100.0, 100.0]
     player.dashing = False
     player.rect.return_value = pygame.Rect(100, 100, 32, 32)
@@ -77,7 +77,7 @@ def mock_game():
 
 @pytest.fixture
 def mock_entity():
-    def _create_entity(entity_id=1, entity_type=keys.player, category=keys.creature):
+    def _create_entity(entity_id=1, entity_type=keys.player, category=keys.player):
         entity = MagicMock()
         entity.ID = entity_id
         entity.type = entity_type
@@ -164,7 +164,7 @@ class TestSpiderWeb:
         assert not web.delete
 
     def test_applies_snare_and_flags_deletion_on_hit(self, mock_game, mock_entity):
-        player = mock_entity(entity_id=2, entity_type=keys.player, category=keys.creature)
+        player = mock_entity(entity_id=2, entity_type=keys.player, category=keys.player)
         web = Spider_Web(mock_game, (0, 0))
 
         web.Entity_Hit(player)
@@ -172,7 +172,7 @@ class TestSpiderWeb:
         assert web.delete is True
 
     def test_player_dashing_bypasses_web(self, mock_game, mock_entity):
-        player = mock_entity(entity_id=2, entity_type=keys.player, category=keys.creature)
+        player = mock_entity(entity_id=2, entity_type=keys.player, category=keys.player)
         player.dashing = True
         web = Spider_Web(mock_game, (0, 0))
 

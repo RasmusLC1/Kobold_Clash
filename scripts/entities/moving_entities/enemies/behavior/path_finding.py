@@ -2,6 +2,9 @@
 import math
 import pygame
 
+# Pixels an entity can be off a tile's row or column and still be lined up with it
+ALIGN_TOLERANCE = 4
+
 # Responsible for navigating dungeon
 class Path_Finding():
     def __init__(self, game, entity, path_finding_strategy) -> None:
@@ -86,8 +89,15 @@ class Path_Finding():
 
     def Calculate_Path_Segment(self, target):
         target_pos = (target[0] * self.game.tilemap.tile_size, target[1] * self.game.tilemap.tile_size)
+        self.Align_With_Tile(target_pos)
         direction = pygame.math.Vector2(target_pos[0] - self.entity.pos[0], target_pos[1] - self.entity.pos[1])
         self.entity.Set_Direction(direction) 
+
+    # An entity as wide as a corridor gets stuck on its corners if it is a pixel off
+    def Align_With_Tile(self, target_pos):
+        for axis in (0, 1):
+            if abs(target_pos[axis] - self.entity.pos[axis]) <= ALIGN_TOLERANCE:
+                self.entity.pos[axis] = target_pos[axis]
 
     # Check if enemy has reached target, pop the first element and set direction to 0
     def Path_Segment_Complete(self, target):
@@ -109,10 +119,11 @@ class Path_Finding():
         self.Calculate_Position()
         self.Calculate_Destination_Position(self.entity.target)
 
-        self.path = self.game.pathfinding.Find_Path(
+        self.path = self.game.pathfinding.Find_Entity_Path(
             (self.src_x, self.src_y),
             (self.des_x, self.des_y),
             which_map=self.path_finding_strategy,
+            allow_narrow=max(self.entity.size) <= self.game.tilemap.tile_size,
         )
         return bool(self.path)
 
@@ -124,5 +135,5 @@ class Path_Finding():
         
     def Calculate_Destination_Position(self, destination):
         tile_size = self.game.tilemap.tile_size
-        self.src_x = int(destination[0] // tile_size)
-        self.src_y = int(destination[1] // tile_size)
+        self.des_x = int(destination[0] // tile_size)
+        self.des_y = int(destination[1] // tile_size)

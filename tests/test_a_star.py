@@ -54,6 +54,7 @@ def game_with_tiles(tiles_by_pos):
     game = MagicMock()
     game.tilemap.Get_Pos.return_value = list(tiles_by_pos)
     game.tilemap.Current_Tile.side_effect = lambda pos: tiles_by_pos.get(pos)
+    game.tilemap.Get_Tile.side_effect = lambda pos: tiles_by_pos.get(pos)
     return game
 
 
@@ -423,6 +424,55 @@ class TestClearSaveLoad:
 
         assert data["maps"]
         assert p.maps
+
+
+# ─────────────────────────────────────────────
+#  9. Find_Entity_Path
+# ─────────────────────────────────────────────
+
+def physical_wall():
+    return make_mock_tile("wall_top", "ancient_tomb_wall_top", physics=True)
+
+
+class TestEntityPath:
+
+    def corridor(self):
+        """Two open tiles joined by a corridor where every tile touches a wall."""
+        tiles = {(x, 0): floor_tile(touching_wall=True) for x in range(1, 4)}
+        tiles[(0, 0)] = floor_tile()
+        tiles[(4, 0)] = floor_tile()
+        return build_from_tiles(tiles)
+
+    def test_narrow_corridor_is_used_when_there_is_no_clear_route(self):
+        p = self.corridor()
+        assert p.Find_Path((0, 0), (4, 0)) == []
+        assert p.Find_Entity_Path((0, 0), (4, 0)) == [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0)]
+
+    def test_large_entities_are_not_sent_through_narrow_corridors(self):
+        assert self.corridor().Find_Entity_Path((0, 0), (4, 0), allow_narrow=False) == []
+
+    def test_blocked_start_and_goal_use_the_nearest_open_tile(self):
+        tiles = row_of_floor(1, 3, 0)
+        tiles[(0, 0)] = floor_tile(touching_wall=True)
+        tiles[(4, 0)] = floor_tile(touching_wall=True)
+        path = build_from_tiles(tiles).Find_Entity_Path((0, 0), (4, 0), allow_narrow=False)
+        assert path == [(0, 0), (1, 0), (2, 0), (3, 0)]
+
+    def test_nearest_open_tile_is_not_on_the_other_side_of_a_wall(self):
+        p = build_from_tiles({
+            (0, 0): floor_tile(touching_wall=True),
+            (1, 0): physical_wall(),
+            (2, 0): floor_tile(),
+        })
+        assert p.Nearest_Open_Tile((0, 0), p.maps[keys.standard]) is None
+
+    def test_saves_without_narrow_maps_still_load(self):
+        p = build_from_tiles(row_of_floor(0, 2, 0))
+        data = p.Save_Data()
+        del data["narrow_maps"]
+        fresh = Pathfinding(p.game)
+        fresh.Load_Data(data)
+        assert fresh.Find_Entity_Path((0, 0), (2, 0)) == [(0, 0), (1, 0), (2, 0)]
 
 
 # tests/test_a_star.py

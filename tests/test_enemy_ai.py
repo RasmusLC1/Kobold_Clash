@@ -119,6 +119,17 @@ def test_calculate_position_uses_plain_tile_coordinates(mock_game, mock_entity, 
     assert (pf.src_x, pf.src_y) == expected
     assert isinstance(pf.src_x, int) and isinstance(pf.src_y, int)
 
+def test_path_goes_from_the_entity_to_its_target(mock_game, mock_entity):
+    mock_entity.pos = [96.0, 32.0]
+    mock_entity.target = [320.0, 64.0]
+    mock_game.pathfinding.Find_Entity_Path.return_value = [(3, 1), (10, 2)]
+
+    pf = Path_Finding(mock_game, mock_entity, "floor_layer")
+
+    assert pf.Find_Shortest_Path() is True
+    assert mock_game.pathfinding.Find_Entity_Path.call_args.args == ((3, 1), (10, 2))
+
+
 def test_navigate_path_early_exit_on_short_path(mock_game, mock_entity):
     pf = Path_Finding(mock_game, mock_entity, "floor_layer")
     pf.path = [(1, 1)]  # Length < 2

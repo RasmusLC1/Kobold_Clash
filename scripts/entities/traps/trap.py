@@ -14,6 +14,7 @@ class Trap(PhysicsEntity):
         super().__init__(game, type, 'trap', pos, size,
                             max_animation=max_animation,
                             animation_cooldown_max=animation_cooldown_max)
+        self.trap_type = type # Name in the trap registry, can differ from the sprite type
         self.cooldown = 0
         self.Set_Sprite()
         self.entity_check_cooldown = 0
@@ -28,6 +29,7 @@ class Trap(PhysicsEntity):
     def Save_Data(self):
         super().Save_Data()
         self.saved_data['Cooldown'] = self.cooldown
+        self.saved_data['trap_type'] = self.trap_type
 
     
     def Load_Data(self, data):

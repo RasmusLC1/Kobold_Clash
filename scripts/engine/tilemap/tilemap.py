@@ -57,7 +57,7 @@ class Tilemap:
         if data:
             self.game.depth = data['depth']
             self.game.dungeon_type = data['dungeon_type']
-            self.dungeon_type = self.game.dungeon_type
+            self.Set_Dungeon_Type()
             
             for tile_key, tile_data in data['tiles'].items():
                 tile_pos = self.Tuple_From_String(tile_key)
@@ -70,6 +70,8 @@ class Tilemap:
                     print(tile_pos)
                     continue
                 self.tiles_not_touching_wall[tile_pos] = tile
+
+            self.Cache_All_Tile_Neighbors() # Wall collision depends on this
             
         for tile_key in data['minimap']:
             tile_pos = self.Tuple_From_String(tile_key)

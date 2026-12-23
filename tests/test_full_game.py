@@ -1,0 +1,156 @@
+# tests/test_full_game.py
+# Runs the real game without mocks: generate a level, play it, save it, load it.
+import random
+from collections import Counter
+
+import pytest
+
+from main import Game
+from scripts.entities.entity.entities import PhysicsEntity
+
+FRAME = 1 / 60
+TILE_SIZE = 32
+
+
+def start_game(save_folder):
+    game = Game()
+    game.delta_time = FRAME
+    game.save_load_manager.save_folder = str(save_folder)
+    return game
+
+
+def play(game, frames):
+    for _ in range(frames):
+        game.state_machine.Game_Loop(FRAME)
+
+
+def types(entities):
+    return Counter(entity.type for entity in entities)
+
+
+def level_contents(game):
+    return {
+        "enemies": types(game.enemy_handler.enemies),
+        "decorations": types(game.decoration_handler.decorations),
+        "traps": Counter(trap.trap_type for trap in game.trap_handler.traps),
+        "tiles": len(game.tilemap.tilemap),
+        "dungeon_type": game.tilemap.dungeon_type,
+        "depth": game.depth,
+    }
+
+
+def floor_left_of_wall(tilemap):
+    """A floor tile with a solid wall column on its right side."""
+    for (x, y), tile in tilemap.tilemap.items():
+        right = [tilemap.Get_Tile((x + 1, y + dy)) for dy in (-1, 0, 1)]
+        if tile.type == "floor" and all(t and t.physics for t in right):
+            return x, y
+    pytest.fail("No floor tile next to a wall in this level")
+
+
+@pytest.fixture(params=[1, 2, 3])
+def game(request, tmp_path):
+    random.seed(request.param)
+    game = start_game(tmp_path)
+    game.state_machine.New_Game()
+    play(game, 5)
+    return game
+
+
+def test_loading_in_a_new_session_restores_the_level(game, tmp_path):
+    saved = level_contents(game)
+    assert saved["enemies"]
+    game.save_load_manager.Save_Data_Structure()
+
+    PhysicsEntity._id_counter = 0  # a restarted program begins from zero
+    PhysicsEntity._available_IDs.clear()
+    loaded = start_game(tmp_path)
+    loaded.state_machine.Game_Load()
+
+    assert level_contents(loaded) == saved
+    play(loaded, 60)
+
+
+def test_walls_still_block_after_loading(game, tmp_path):
+    game.save_load_manager.Save_Data_Structure()
+    loaded = start_game(tmp_path)
+    loaded.state_machine.Game_Load()
+
+    x, y = floor_left_of_wall(loaded.tilemap)
+    player = loaded.player
+    player.pos[0], player.pos[1] = x * TILE_SIZE, y * TILE_SIZE
+    for _ in range(60):
+        player.movement.Update_Movement((1, 0), FRAME)
+        player.movement.Tile_Map_Collision_Detection(loaded.tilemap)
+
+    assert player.rect().right <= (x + 1) * TILE_SIZE
+
+
+def test_loading_over_an_old_level_does_not_duplicate_it(game):
+    saved = level_contents(game)
+    game.save_load_manager.Save_Data_Structure()
+
+    game.state_machine.Game_Load()  # same as game over -> main menu -> load game
+
+    assert level_contents(game) == saved
+
+
+def test_dead_enemies_stay_dead_and_leave_bones(game):
+    manager = game.save_load_manager
+    manager.Save_Data_Structure()
+    enemy = game.enemy_handler.enemies[0]
+    enemy.Set_Health(0)
+    enemy.Delete()
+    survivors = types(game.enemy_handler.enemies)
+    decorations = types(game.decoration_handler.decorations)
+    manager.Save_Data_Structure()
+
+    game.state_machine.Game_Load()
+
+    assert types(game.enemy_handler.enemies) == survivors
+    assert types(game.decoration_handler.decorations) == decorations
+
+
+def test_loaded_entities_are_on_their_tile_under_one_id(game):
+    game.save_load_manager.Save_Data_Structure()
+    game.state_machine.Game_Load()
+
+    for tile in game.tilemap.tilemap.values():
+        for entity_id, entity in tile.entities.items():
+            assert entity.ID == entity_id
+
+
+def test_failed_save_keeps_the_previous_save(game, tmp_path):
+    manager = game.save_load_manager
+    manager.Save_Data_Structure()
+    save_file = tmp_path / "save_Data.data"
+    before = save_file.read_bytes()
+
+    manager.saved_data = {"cannot be pickled": lambda: None}
+
+    assert manager.Save_Game_Data("save_Data") is False
+    assert save_file.read_bytes() == before
+    assert list(tmp_path.iterdir()) == [save_file]
+
+
+def test_enemies_walk_their_path_to_the_end(game):
+    walked = 0
+    tilemap = game.tilemap
+    enemies = game.enemy_handler.enemies
+    for enemy in enemies:
+        target = next(e for e in enemies if e is not enemy)
+        path_finding = enemy.intent_manager.path_finding
+        enemy.Set_Target(target.pos.copy())
+        if not path_finding.Find_Shortest_Path():
+            continue  # some places are out of reach, for example for large enemies
+
+        for _ in range(60 * 90):
+            if len(path_finding.path) < 2:
+                break
+            path_finding.Navigate_Path()
+            enemy.movement.Update_Movement(enemy.movement.direction, FRAME)
+            enemy.movement.Tile_Map_Collision_Detection(tilemap)
+        assert len(path_finding.path) < 2, f"{enemy.type} got stuck at {enemy.pos}"
+        walked += 1
+
+    assert walked > 0

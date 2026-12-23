@@ -5,7 +5,7 @@ from scripts.entities.decoration.shared.shared_registry import Register_Decorati
 
 @Register_Decoration(keys.bones)
 class Bones(Decoration):
-    def __init__(self, game, pos, entity_type) -> None:
+    def __init__(self, game, pos, entity_type = '') -> None: # Load_Data sets the type
         super().__init__(game, "bones", pos, (32, 32))
         self.entity_type = str(entity_type)
         self.activated = False

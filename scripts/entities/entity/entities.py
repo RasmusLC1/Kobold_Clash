@@ -223,7 +223,10 @@ class PhysicsEntity:
         return self.saved_data
 
     def Load_Data(self, data):
+        self.tile_handler.Remove_Tile() # The tile knows the entity by its old ID
         self.ID = data['ID']
+        if self.ID in PhysicsEntity._available_IDs:
+            PhysicsEntity._available_IDs.remove(self.ID)
         self.category = data['category']
         self.type = data[keys.type]
         self.pos = pygame.Vector2(data[keys.pos])

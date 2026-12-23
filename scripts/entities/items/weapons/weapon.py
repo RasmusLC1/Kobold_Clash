@@ -510,7 +510,7 @@ class Weapon(Item):
 
     def Increase_Speed(self, amount):
         self.Set_Description()
-        self.range += amount
+        self.speed += amount
 
 
     def Decrease_Range(self, amount):

@@ -40,15 +40,21 @@ class Save_Load_Manager():
 
     def Save_Game_Data(self, name):
         file_path = (self.save_folder+"/"+name+self.file_extension)
+        temp_path = file_path + ".tmp"
+        # Write to a temporary file first, so a failed save never damages the old one
         try:
-            os.remove(file_path)
-        except FileNotFoundError:
-            print("File not found")
-        data_file = open(self.save_folder+"/"+name+self.file_extension, "wb")
-        try:
-            pickle.dump(self.saved_data, data_file)
+            os.makedirs(self.save_folder, exist_ok=True)
+            with open(temp_path, "wb") as data_file:
+                pickle.dump(self.saved_data, data_file)
+                data_file.flush()
+                os.fsync(data_file.fileno())
+            os.replace(temp_path, file_path)
         except Exception as e:
-            print("Error pickling save file", e)
+            print("Error saving game, previous save kept", e)
+            if os.path.exists(temp_path):
+                os.remove(temp_path)
+            return False
+        return True
 
     # Initialise the data that needs to be saved
     def Save_Data(self):

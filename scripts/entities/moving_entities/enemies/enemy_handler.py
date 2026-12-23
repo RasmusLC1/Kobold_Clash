@@ -6,6 +6,8 @@ from scripts.engine.keys.keys import keys
 import random
 
 INTIAL_ENEMIES = 5
+SPAWN_CLEARANCE = 64 # Pixels, size of the largest enemies
+SPAWN_ATTEMPTS = 20
 
 class Enemy_Handler():
     def __init__(self, game):
@@ -19,11 +21,13 @@ class Enemy_Handler():
         self.should_sort_queue = False # Optimization state latch
 
     def Save_Enemy_Data(self):
+        self.saved_data.clear() # Drop enemies that died since the last save
         for enemy in self.enemies:
             enemy.Save_Data()
             self.saved_data[enemy.ID] = enemy.saved_data
 
     def Load_Data(self, data):
+        self.Set_Spawner_Type()
         for ID, item_data in data.items():
             if not item_data:
                 continue
@@ -57,14 +61,28 @@ class Enemy_Handler():
             return
 
         for i in range(INTIAL_ENEMIES):
-            spawner_index = random.randint(0, spawners_length - 1)
-            spawner = spawners[spawner_index]
-
             type = self.Get_Random_Enemy_Type()
             if type:
-                spawner_pos = spawner[keys.pos]
-                pos = (spawner_pos[0] + random.randint(-10, 10), spawner_pos[1] + random.randint(-10, 10))
-                self.Enemy_Spawner(pos, type)
+                self.Enemy_Spawner(self.Get_Spawn_Position(spawners), type)
+
+    # An enemy that starts inside a wall gets pushed out of it, sometimes off the map
+    def Get_Spawn_Position(self, spawners):
+        for _ in range(SPAWN_ATTEMPTS):
+            x, y = random.choice(spawners)[keys.pos]
+            pos = (x + random.randint(-10, 10), y + random.randint(-10, 10))
+            if self.Is_Clear_Of_Walls(pos):
+                return pos
+        return random.choice(spawners)[keys.pos]
+
+    def Is_Clear_Of_Walls(self, pos):
+        tilemap = self.game.tilemap
+        tile_size = tilemap.tile_size
+        for x in range(int(pos[0] // tile_size), int((pos[0] + SPAWN_CLEARANCE - 1) // tile_size) + 1):
+            for y in range(int(pos[1] // tile_size), int((pos[1] + SPAWN_CLEARANCE - 1) // tile_size) + 1):
+                tile = tilemap.Get_Tile((x, y))
+                if not tile or tile.physics:
+                    return False
+        return True
 
     def Set_Spawner_Type(self):
         spawner_types = {
