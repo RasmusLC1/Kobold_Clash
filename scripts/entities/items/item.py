@@ -51,6 +51,7 @@ class Item(PhysicsEntity):
         self.saved_data[keys.picked_up] = self.picked_up
         self.saved_data[keys.inventory_type] = self.inventory_type
         self.saved_data[keys.amount] = self.amount
+        self.saved_data['value'] = self.value
         self.saved_data[keys.inventory_index] = self.inventory_index
 
 
@@ -62,6 +63,8 @@ class Item(PhysicsEntity):
         self.picked_up = data[keys.picked_up]
         self.inventory_type = data[keys.inventory_type]
         self.amount = data[keys.amount]
+        self.value = data.get('value', self.value) # Missing in older saves
+        self.rarity = self.Calculate_Rarity()
         self.inventory_index = data[keys.inventory_index]
         self.Set_Description()
 

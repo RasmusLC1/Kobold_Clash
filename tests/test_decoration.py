@@ -661,9 +661,9 @@ def test_harmonic_crystal_update_does_not_crash(mock_game):
 # Crystalisation_Shrine
 # ---------------------------------------------------------------------------
 
-def make_gem(amount=3, value=2, sub_category=None):
+def make_gem(amount=3, value=2, type=keys.gem):
     gem = MagicMock()
-    gem.sub_category = keys.gem if sub_category is None else sub_category
+    gem.type = type
     gem.amount = amount
     gem.value = value
     return gem
@@ -675,7 +675,7 @@ def shrine(mock_game):
 
 
 def test_shrine_rejects_non_gem(shrine):
-    item = make_gem(sub_category="weapon")
+    item = make_gem(type=keys.sword)
 
     assert shrine.Check_If_Item_Is_Valid(item) is False
 

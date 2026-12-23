@@ -6,6 +6,7 @@ from collections import Counter
 import pytest
 
 from main import Game
+from scripts.engine.keys.keys import keys
 from scripts.entities.entity.entities import PhysicsEntity
 
 FRAME = 1 / 60
@@ -118,6 +119,27 @@ def test_loaded_entities_are_on_their_tile_under_one_id(game):
     for tile in game.tilemap.tilemap.values():
         for entity_id, entity in tile.entities.items():
             assert entity.ID == entity_id
+
+
+def test_items_keep_their_name_amount_and_value(tmp_path):
+    random.seed(1)
+    game = start_game(tmp_path)
+    game.state_machine.New_Game()
+    handler = game.item_handler
+    handler.Clear_Items()
+    for loot_type, loot_handler in handler.loot_handler.loot_types_dic.items():
+        for name in loot_handler.loot_map:
+            handler.Spawn_Item_By_Type(loot_type, game.player.pos, type=name, rarity_value=20)
+
+    def contents():
+        return Counter((i.type, i.sub_type, i.amount, i.value) for i in handler.items if not i.picked_up)
+
+    saved = contents()
+    assert {keys.gem, keys.ingot} <= {item.type for item in handler.items}
+    game.save_load_manager.Save_Data_Structure()
+    game.state_machine.Game_Load()
+
+    assert contents() == saved
 
 
 def test_failed_save_keeps_the_previous_save(game, tmp_path):

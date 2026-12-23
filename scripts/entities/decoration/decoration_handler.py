@@ -190,7 +190,7 @@ class Decoration_Handler():
     def Check_Item_Collision(self, item):
         nearby_decorations = self.Find_Nearby_Decorations()
         if not nearby_decorations:
-            return
+            return False
         for decoration in nearby_decorations:
             if decoration.Check_Item_Collision(item):
                 return True

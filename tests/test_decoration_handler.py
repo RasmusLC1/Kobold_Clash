@@ -41,6 +41,12 @@ def make_decoration(type_=keys.decoration, ID=0, pos=(0, 0), size=(32, 32)):
     return deco
 
 
+def place_near_player(game, decorations):
+    """The handler looks up decorations on the player's tile and the tiles around it."""
+    game.player.tile.Search_Entities.return_value = list(decorations)
+    game.player.tile.neighbor_tiles = []
+
+
 # =========================================================
 # Decoration_Handler
 # =========================================================
@@ -143,7 +149,7 @@ def test_check_item_collision_returns_true_when_a_decoration_handles_it(mock_gam
     handler = Decoration_Handler(mock_game)
     shrine = make_decoration(type_=keys.soul_well)
     shrine.Check_Item_Collision.return_value = True
-    handler.nearby_decorations = [shrine]
+    place_near_player(mock_game, [shrine])
 
     item = MagicMock()
     result = handler.Check_Item_Collision(item)
@@ -156,7 +162,7 @@ def test_check_item_collision_no_hit_returns_false(mock_game):
     handler = Decoration_Handler(mock_game)
     shrine = make_decoration(type_=keys.soul_well)
     shrine.Check_Item_Collision.return_value = False
-    handler.nearby_decorations = [shrine]
+    place_near_player(mock_game, [shrine])
 
     result = handler.Check_Item_Collision(MagicMock())
 
@@ -169,7 +175,7 @@ def test_check_item_collision_stops_at_first_hit(mock_game):
     first = make_decoration(ID=1)
     second = make_decoration(ID=2)
     first.Check_Item_Collision.return_value = True
-    handler.nearby_decorations = [first, second]
+    place_near_player(mock_game, [first, second])
 
     assert handler.Check_Item_Collision(MagicMock()) is True
 
@@ -178,7 +184,7 @@ def test_check_item_collision_stops_at_first_hit(mock_game):
 
 def test_check_item_collision_with_no_nearby_decorations(mock_game):
     handler = Decoration_Handler(mock_game)
-    handler.nearby_decorations = []
+    place_near_player(mock_game, [])
 
     assert handler.Check_Item_Collision(MagicMock()) is False
 

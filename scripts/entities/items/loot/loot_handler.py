@@ -153,12 +153,16 @@ class Loot_Handler():
         return self.gem_loot_handler.Get_Random_Gem(value)
 
     def Spawn_Loot_Type(self, loot_type, pos, data = None, type = None, rarity_value = 1):
+        if data:
+            type = data[keys.type]
+            # Gems and ingots share one type, their name is stored in the sub type
+            if type in (keys.gem, keys.ingot):
+                loot_type = type
+                type = data[keys.sub_type]
+
         loot_handler = self.loot_types_dic.get(loot_type)
         if not loot_handler:
             return None
-        
-        if data:
-            type = data[keys.type]
 
         loot = loot_handler.Loot_Spawner(pos, type, rarity_value)
 
