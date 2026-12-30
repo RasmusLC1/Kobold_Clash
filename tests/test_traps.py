@@ -334,6 +334,44 @@ class TestUnstableCrystal:
         mock_game.item_handler.Add_Item.assert_not_called()
         mock_game.trap_handler.Remove_Trap.assert_not_called()
 
+    @staticmethod
+    def place(entity, x, y):
+        entity.rect.return_value = pygame.Rect(x, y, 32, 32)
+        entity.Get_Effect.return_value = None
+        return entity
+
+    # The crystal is at (100, 100) and 32 pixels wide, its trigger reaches 10 pixels past each side
+    @pytest.mark.parametrize("dx, dy", [(-37, 0), (37, 0), (0, -37), (0, 37)])
+    def test_explodes_from_every_side(self, mock_game, crystal_instance, dx, dy):
+        self.place(mock_game.player, 100 + dx, 100 + dy)
+        mock_game.enemy_handler.Find_Nearby_Enemies.return_value = []
+
+        crystal_instance.Check_Entity_Distance()
+
+        mock_game.trap_handler.Remove_Trap.assert_called_once_with(crystal_instance)
+
+    @pytest.mark.parametrize("dx, dy", [(-48, 0), (48, 0), (0, -48), (0, 48)])
+    def test_only_warns_outside_the_trigger(self, mock_game, crystal_instance, dx, dy):
+        self.place(mock_game.player, 100 + dx, 100 + dy)
+        mock_game.enemy_handler.Find_Nearby_Enemies.return_value = []
+
+        assert crystal_instance.warning_rect().colliderect(mock_game.player.rect())
+        crystal_instance.Check_Entity_Distance()
+
+        mock_game.trap_handler.Remove_Trap.assert_not_called()
+
+    def test_enemies_set_it_off_once_without_the_player(self, mock_game, mock_entity, crystal_instance):
+        self.place(mock_game.player, 1000, 1000)
+        mock_game.enemy_handler.Find_Nearby_Enemies.return_value = [
+            self.place(mock_entity(), 180, 100), # Only close enough for a warning
+            self.place(mock_entity(), 105, 100),
+            self.place(mock_entity(), 95, 100),
+        ]
+
+        crystal_instance.Check_Entity_Distance()
+
+        mock_game.trap_handler.Remove_Trap.assert_called_once_with(crystal_instance)
+
 
 # ---------------------------------------------------------------------------
 # Force registry decorators to run before any test resolves a registry key.

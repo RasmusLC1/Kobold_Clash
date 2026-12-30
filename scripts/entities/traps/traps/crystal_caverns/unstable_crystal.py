@@ -54,20 +54,27 @@ class Unstable_Crystal(Trap):
     def _Twitch(self, nearby_entities):
         for entity in nearby_entities:
             if entity.Get_Effect(keys.silence): # Silent player does not disrupt crystal
-                return False
+                continue
             if not entity.rect().colliderect(self.warning_rect()):
-                return False
+                continue
             new_x_pos = self.center[0] + random.randint(-1, 1)
             new_y_pos = self.center[1] + random.randint(-1, 1)
             self.Set_Position((new_x_pos, new_y_pos))
-        return True
+            return True
+        return False
 
     # Expanded rect using the trigger radius
     def explosion_rect(self):
-        return self.explosion_rect_handler.rect(self.pos)
+        return self._Centered_Rect(self.explosion_rect_handler)
 
     def warning_rect(self):
-        return self.warning_rect_handler.rect(self.pos)
+        return self._Centered_Rect(self.warning_rect_handler)
+
+    # Rect_Handler places its rect at the top left corner, so move it to the crystal's center
+    def _Centered_Rect(self, rect_handler):
+        rect = rect_handler.rect(self.pos)
+        rect.center = self.rect().center
+        return rect
 
   
     def Add_Entity(self, entity):
@@ -78,9 +85,10 @@ class Unstable_Crystal(Trap):
         for entity in nearby_entities:
             print(entity)
             if not self.explosion_rect().colliderect(entity.rect()):
-                return False
+                continue
             self.Explode()
-        return True
+            return True
+        return False
 
     def Explode(self):
         self.Generate_Sound(keys.fire_explosion, 0.3, CLATTER_RANGE)
