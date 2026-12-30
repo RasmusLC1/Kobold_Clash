@@ -67,18 +67,6 @@ class Graphics_Loader:
         Graphics_Loader.Asset_Skeleton_Cleric_List(self)
         Graphics_Loader.Asset_Skeleton_Undertaker_List(self)
         Graphics_Loader.Asset_Skeleton_Warlock_List(self)
-        
-        Graphics_Loader.Add_Placeholder_Idle_Animations(self)
-
-
-    def Add_Placeholder_Idle_Animations(self):
-        new_assets = {}
-        for key, value in self.assets.items():
-            # Only create idle animations for skeletons with running animations
-            if 'skeleton' in key and 'running' in key:
-                idle_key = key.replace('running', 'idle')
-                new_assets[idle_key] = value  # copy same frames
-        self.assets.update(new_assets)
 
 
     def Asset_Ancient_Tomb_Tile_List(self):
@@ -221,12 +209,15 @@ class Graphics_Loader:
 
     def Asset_Skeleton_Warrior_List(self):
         entities_assets = {
+            keys.skeleton_warrior_1_idle: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_warrior/skeleton_warrior_1_idle.png', 3, 0, 0, 0, 32, 32),
             keys.skeleton_warrior_1_running: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_warrior/skeleton_warrior_1.png', 6, 0, 0, 0, 32, 32),
             keys.skeleton_warrior_1_attack: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_warrior/skeleton_warrior_1_attack.png', 6, 0, 0, 0, 32, 32),
 
+            keys.skeleton_warrior_2_idle: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_warrior/skeleton_warrior_2_idle.png', 3, 0, 0, 0, 32, 32),
             keys.skeleton_warrior_2_running: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_warrior/skeleton_warrior_2.png', 6, 0, 0, 0, 32, 32),
             keys.skeleton_warrior_2_attack: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_warrior/skeleton_warrior_2_attack.png', 6, 0, 0, 0, 32, 32),
 
+            keys.skeleton_warrior_3_idle: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_warrior/skeleton_warrior_3_idle.png', 3, 0, 0, 0, 32, 32),
             keys.skeleton_warrior_3_running: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_warrior/skeleton_warrior_3.png', 6, 0, 0, 0, 32, 32),
             keys.skeleton_warrior_3_attack: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_warrior/skeleton_warrior_3_attack.png', 6, 0, 0, 0, 32, 32),
         }
@@ -234,6 +225,7 @@ class Graphics_Loader:
 
     def Asset_Skeleton_Guardian_List(self):
         entities_assets = {
+            keys.skeleton_guardian_idle: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_guardian/skeleton_guardian_idle.png', 3, 0, 0, 0, 32, 32),
             keys.skeleton_guardian_running: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_guardian/skeleton_guardian.png', 6, 0, 0, 0, 32, 32),
             keys.skeleton_guardian_attack: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_guardian/skeleton_guardian_attack.png', 6, 0, 0, 0, 32, 32),
         }
@@ -241,6 +233,7 @@ class Graphics_Loader:
 
     def Asset_Skeleton_Banner_Bearer_List(self):
         entities_assets = {
+            keys.skeleton_banner_bearer_idle: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_banner_bearer/skeleton_banner_bearer_idle.png', 3, 0, 0, 0, 32, 32),
             keys.skeleton_banner_bearer_running: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_banner_bearer/skeleton_banner_bearer.png', 6, 0, 0, 0, 32, 32),
             keys.skeleton_banner_bearer_attack: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_banner_bearer/skeleton_banner_bearer_attack.png', 6, 0, 0, 0, 32, 32),
         }
@@ -248,12 +241,15 @@ class Graphics_Loader:
 
     def Asset_Skeleton_Ranger_List(self):
         entities_assets = {
+            keys.skeleton_ranger_1_idle: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_ranger/skeleton_ranger_1_idle.png', 3, 0, 0, 0, 32, 32),
             keys.skeleton_ranger_1_running: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_ranger/skeleton_ranger_1.png', 5, 0, 0, 0, 32, 32),
             keys.skeleton_ranger_1_attack: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_ranger/skeleton_ranger_1_attack.png', 6, 0, 0, 0, 32, 32),
 
+            keys.skeleton_ranger_2_idle: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_ranger/skeleton_ranger_2_idle.png', 3, 0, 0, 0, 32, 32),
             keys.skeleton_ranger_2_running: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_ranger/skeleton_ranger_2.png', 5, 0, 0, 0, 32, 32),
             keys.skeleton_ranger_2_attack: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_ranger/skeleton_ranger_2_attack.png', 6, 0, 0, 0, 32, 32),
 
+            keys.skeleton_ranger_3_idle: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_ranger/skeleton_ranger_3_idle.png', 3, 0, 0, 0, 32, 32),
             keys.skeleton_ranger_3_running: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_ranger/skeleton_ranger_3.png', 5, 0, 0, 0, 32, 32),
             keys.skeleton_ranger_3_attack: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_ranger/skeleton_ranger_3_attack.png', 6, 0, 0, 0, 32, 32),
         }
@@ -262,6 +258,7 @@ class Graphics_Loader:
 
     def Asset_Skeleton_Warlock_List(self):
         entities_assets = {
+            keys.skeleton_warlock_idle: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_warlock/skeleton_warlock_idle.png', 3, 0, 0, 0, 32, 32),
             keys.skeleton_warlock_running: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_warlock/skeleton_warlock.png', 3, 0, 0, 0, 32, 32),
             keys.skeleton_warlock_attack: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_warlock/skeleton_warlock_attack.png', 4, 0, 0, 0, 32, 32),
 
@@ -270,6 +267,7 @@ class Graphics_Loader:
 
     def Asset_Skeleton_Cleric_List(self):
         entities_assets = {
+            keys.skeleton_cleric_1_idle: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_cleric/skeleton_cleric_1_idle.png', 3, 0, 0, 0, 32, 32),
             keys.skeleton_cleric_1_running: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_cleric/skeleton_cleric_1.png', 6, 0, 0, 0, 32, 32),
             keys.skeleton_cleric_1_attack: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_cleric/skeleton_cleric_attack_1.png', 6, 0, 0, 0, 32, 32),
         }
@@ -277,6 +275,7 @@ class Graphics_Loader:
 
     def Asset_Skeleton_Bell_Toller_List(self):
         entities_assets = {
+            keys.skeleton_bell_toller_1_idle: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_bell/skeleton_bell_1_idle.png', 3, 0, 0, 0, 32, 32),
             keys.skeleton_bell_toller_1_running: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_bell/skeleton_bell_1.png', 6, 0, 0, 0, 32, 32),
             keys.skeleton_bell_toller_1_attack: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_bell/skeleton_bell_attack_1.png', 6, 0, 0, 0, 32, 32),
         }
@@ -284,6 +283,7 @@ class Graphics_Loader:
 
     def Asset_Skeleton_Undertaker_List(self):
         entities_assets = {
+            keys.skeleton_undertaker_1_idle: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_undertaker/skeleton_undertaker_1_idle.png', 3, 0, 0, 0, 32, 32),
             keys.skeleton_undertaker_1_running: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_undertaker/skeleton_undertaker_1.png', 6, 0, 0, 0, 32, 32),
             keys.skeleton_undertaker_1_attack: get_tiles_from_sheet('entities/enemies/skeleton/skeleton_undertaker/skeleton_undertaker_attack_1.png', 6, 0, 0, 0, 32, 32),
         }
@@ -291,7 +291,7 @@ class Graphics_Loader:
 
     def Wight_King_List(self):
         entities_assets = {
-            keys.wight_king_idle: get_tiles_from_sheet('entities/enemies/skeleton/wight_king/wight_king.png', 4, 0, 0, 0, 40, 40),
+            keys.wight_king_idle: get_tiles_from_sheet('entities/enemies/skeleton/wight_king/wight_king_idle.png', 3, 0, 0, 0, 40, 40),
             keys.wight_king_running: get_tiles_from_sheet('entities/enemies/skeleton/wight_king/wight_king.png', 4, 0, 0, 0, 40, 40),
             keys.wight_king_attack: get_tiles_from_sheet('entities/enemies/skeleton/wight_king/wight_king_attack.png', 6, 0, 0, 0, 40, 40),
         }

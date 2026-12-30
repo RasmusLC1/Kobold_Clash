@@ -16,7 +16,7 @@ def mock_entity():
     entity.game.assets = {"kobold_running": ["frame0", "frame1", "frame2", "frame3"]}
     entity.distance_to_target = 0
     entity.charge = 0
-    entity.frame_movement = False
+    entity.frame_movement = (0.0, 0.0)
     entity.attack_direction = (1, 0)
     return entity
 
@@ -41,7 +41,7 @@ def mock_entity():
     entity.game.assets = {"kobold_running": frames}
     entity.distance_to_target = 0
     entity.charge = 0
-    entity.frame_movement = False
+    entity.frame_movement = (0.0, 0.0)
     entity.attack_direction = (1, 0)
     entity._frames = frames  # stash for assertions
     return entity
@@ -220,7 +220,7 @@ def mock_moving_entity():
     entity.render = True
     entity.distance_to_target = 0
     entity.charge = 0
-    entity.frame_movement = False
+    entity.frame_movement = (0.0, 0.0)
     entity.game.assets = {
         "kobold_idle": ["idle0", "idle1"],
         "kobold_running": ["run0", "run1"],
@@ -252,7 +252,7 @@ def test_set_action_picks_attack_when_charging(animation_handler, mock_moving_en
 
 def test_set_action_picks_running_when_moving(animation_handler, mock_moving_entity):
     mock_moving_entity.charge = 0
-    mock_moving_entity.frame_movement = True
+    mock_moving_entity.frame_movement = (0.0, -1.5)
 
     animation_handler.Set_Action()
 
@@ -261,11 +261,29 @@ def test_set_action_picks_running_when_moving(animation_handler, mock_moving_ent
 
 def test_set_action_picks_idle_by_default(animation_handler, mock_moving_entity):
     mock_moving_entity.charge = 0
-    mock_moving_entity.frame_movement = False
+    mock_moving_entity.frame_movement = (0.0, 0.0)
 
     animation_handler.Set_Action()
 
     assert animation_handler.action == keys.idle
+
+
+def test_set_action_keeps_running_without_idle_sheet(animation_handler, mock_moving_entity):
+    del mock_moving_entity.game.assets["kobold_idle"]
+
+    animation_handler.Set_Action()
+
+    assert animation_handler.action == "running"
+
+
+def test_idle_can_be_interrupted_by_attack(animation_handler, mock_moving_entity):
+    animation_handler.Set_Action()
+    assert animation_handler.action == keys.idle
+
+    mock_moving_entity.charge = 1
+    animation_handler.Set_Action()
+
+    assert animation_handler.action == keys.attack
 
 
 def test_set_action_does_nothing_when_target_out_of_range(animation_handler, mock_moving_entity):

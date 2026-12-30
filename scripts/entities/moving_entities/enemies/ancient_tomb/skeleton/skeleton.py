@@ -5,6 +5,7 @@ from scripts.engine.keys.keys import keys
 class Skeleton(Enemy):
     def __init__(self, game, pos, type):
         super().__init__(game, pos, type)
+        self.animation_handler.Set_Animation_Cooldown_Max(keys.idle, 0.3) # Slow breathing
 
     def Set_Action(self,  movement = None):
         if self.charge:

@@ -30,10 +30,18 @@ class Animation_Handler(Base_Animation_Handler):
             return
         if entity.charge > 0:
             self.Set_Animation(keys.attack)
-        elif entity.frame_movement:
+        elif self.Is_Moving() or not self.Has_Idle_Animation():
             self.Set_Animation("running")
         else:
             self.Set_Animation(keys.idle)
+
+    # frame_movement is an (x, y) tuple, so (0, 0) has to be checked per axis
+    def Is_Moving(self):
+        return any(self.entity.frame_movement)
+
+    # Enemies without an idle sheet keep using their running animation
+    def Has_Idle_Animation(self):
+        return self.entity.type + '_' + keys.idle in self.entity.game.assets
 
     def Set_Animation(self, action):
         if self.animation_lock:
@@ -45,7 +53,8 @@ class Animation_Handler(Base_Animation_Handler):
             self.Reset_Animation_Values()
             self.animation = 0
             self.Set_Sprite(self.animation_key)
-            self.Set_Animation_Lock(True)
+            # Idle can be interrupted at any time, so enemies react immediately
+            self.Set_Animation_Lock(action != keys.idle)
             return True
         return False
 
