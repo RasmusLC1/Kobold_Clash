@@ -320,6 +320,8 @@ class Enemy():
     
     ice_spirit = "ice_spirit"
     
+    ice_spirit_idle = "ice_spirit_idle"
+    
     
     ice_spirit_attack = "ice_spirit_attack"
 
@@ -330,6 +332,8 @@ class Enemy():
     
     earth_elemental = "earth_elemental"
     
+    earth_elemental_idle = "earth_elemental_idle"
+    
     earth_elemental_attack = "earth_elemental_attack"
 
     earth_elemental_running = "earth_elemental_running"
@@ -338,6 +342,8 @@ class Enemy():
 # Electric Eleemntal
     
     electric_elemental = "electric_elemental"
+    
+    electric_elemental_idle = "electric_elemental_idle"
     
     electric_elemental_attack = "electric_elemental_attack"
 
@@ -355,6 +361,8 @@ class Enemy():
     
     poison_elemental = "poison_elemental"
     
+    poison_elemental_idle = "poison_elemental_idle"
+    
     poison_elemental_attack = "poison_elemental_attack"
 
     poison_elemental_running = "poison_elemental_running"
@@ -362,6 +370,8 @@ class Enemy():
 # Minotaur
     
     minotaur = "minotaur"
+    
+    minotaur_idle = "minotaur_idle"
     
     minotaur_attack = "minotaur_attack"
 
@@ -379,6 +389,8 @@ class Enemy():
 # Medusa
     
     medusa = "medusa"
+    
+    medusa_idle = "medusa_idle"
     
     medusa_attack_direct = "medusa_attack_direct"
 

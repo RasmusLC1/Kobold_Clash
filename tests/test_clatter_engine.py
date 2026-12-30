@@ -9,6 +9,7 @@ from scripts.engine.keys.keys import keys
 def mock_game():
     """Provides a mocked game instance with nested player and enemy handlers."""
     game = MagicMock()
+    game.tilemap.tile_size = 32
     
     # Mock Player setup
     game.player = MagicMock()
@@ -54,7 +55,7 @@ def test_generate_clatter_success_triggers_events(clean_clatter, mock_game):
     mock_game.enemy_handler.Find_Nearby_Enemies.return_value = [mock_enemy_1, mock_enemy_2]
 
     center_pos = (10, 10)
-    base_range = 300
+    base_range = 320 # Pixels
 
     clean_clatter.Generate_Clatter(center=center_pos, clatter_range=base_range)
 
@@ -63,7 +64,7 @@ def test_generate_clatter_success_triggers_events(clean_clatter, mock_game):
 
     clean_clatter.mock_awakening.Trigger_Awakening.assert_called_once()
 
-    mock_game.enemy_handler.Find_Nearby_Enemies.assert_called_with(mock_game.player, base_range)
+    mock_game.enemy_handler.Find_Nearby_Enemies.assert_called_with(mock_game.player, 10) # Tiles
 
     assert mock_game.enemy_handler.Add_To_Pathfinding_Queue.call_count == 2
     mock_game.enemy_handler.Add_To_Pathfinding_Queue.assert_any_call(mock_enemy_1, center_pos)

@@ -1,6 +1,8 @@
 from scripts.engine.keys.keys import keys
 import pygame
 
+ECHO_CLATTER_RANGE = 320 # Pixels, 10 tiles
+
 class DistanceStrategy:
     def __init__(self, handler):
         self.handler = handler
@@ -32,7 +34,7 @@ class EchoLocationDistanceCheck(DistanceStrategy):
         # 2. State evaluation machine
         if player_moving:
             self.echo_linger_timer = 5.0
-            entity.game.clatter.Generate_Clatter(entity.game.player.pos, 10)
+            entity.game.clatter.Generate_Clatter(entity.game.player.pos, ECHO_CLATTER_RANGE)
             return True
         else:
             if self.echo_linger_timer > 0:

@@ -9,7 +9,7 @@ CLATTER_RANGE = 500
 DEFAULT_TRIGGER_RADIUS = 10  # Pixels padded around each side of the crystal
 
 # Mimics a normal light crystal but explodes if you get to close
-@register_trap(keys.unstable_crystal, 0.1)
+@register_trap(keys.unstable_crystal, 10.1)
 class Unstable_Crystal(Trap):
     def __init__(self, game, pos):
         self.damage = 5
@@ -35,25 +35,31 @@ class Unstable_Crystal(Trap):
         self.warning_rect_handler = Rect_Handler(warning_size, warning_size)
 
     def Update(self, delta_time):
-        self.Check_Player_Distance()
+        self.Check_Entity_Distance()
         return super().Update(delta_time)
 
     # Visual indicator that the crystal is unstable
-    def Check_Player_Distance(self):
-        if not self.Twitch():
+    def Check_Entity_Distance(self):
+        nearby_entities = self._Get_Nearby_Entities(self)
+        if not self._Twitch(nearby_entities):
             return
         
-        self.Check_If_Explode()
+        self._Check_If_Explode(nearby_entities)
 
-    def Twitch(self):
-        player = self.game.player
-        if player.Get_Effect(keys.silence): # Silent player does not disrupt crystal
-            return False
-        if not player.rect().colliderect(self.warning_rect()):
-            return False
-        new_x_pos = self.center[0] + random.randint(-1, 1)
-        new_y_pos = self.center[1] + random.randint(-1, 1)
-        self.Set_Position((new_x_pos, new_y_pos))
+    def _Get_Nearby_Entities(self, nearby_entities):
+        nearby_enemies = self.game.enemy_handler.Find_Nearby_Enemies(self, 4)
+        nearby_enemies.append(self.game.player)
+        return nearby_enemies
+
+    def _Twitch(self, nearby_entities):
+        for entity in nearby_entities:
+            if entity.Get_Effect(keys.silence): # Silent player does not disrupt crystal
+                return False
+            if not entity.rect().colliderect(self.warning_rect()):
+                return False
+            new_x_pos = self.center[0] + random.randint(-1, 1)
+            new_y_pos = self.center[1] + random.randint(-1, 1)
+            self.Set_Position((new_x_pos, new_y_pos))
         return True
 
     # Expanded rect using the trigger radius
@@ -67,12 +73,13 @@ class Unstable_Crystal(Trap):
     def Add_Entity(self, entity):
         pass
     
-    def Check_If_Explode(self):
-        player = self.game.player
-
-        if not self.explosion_rect().colliderect(player.rect()):
-            return False
-        self.Explode()
+    def _Check_If_Explode(self, nearby_entities):
+        
+        for entity in nearby_entities:
+            print(entity)
+            if not self.explosion_rect().colliderect(entity.rect()):
+                return False
+            self.Explode()
         return True
 
     def Explode(self):

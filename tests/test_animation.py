@@ -286,13 +286,14 @@ def test_idle_can_be_interrupted_by_attack(animation_handler, mock_moving_entity
     assert animation_handler.action == keys.attack
 
 
-def test_set_action_does_nothing_when_target_out_of_range(animation_handler, mock_moving_entity):
+def test_set_action_does_not_attack_a_distant_target(animation_handler, mock_moving_entity):
     mock_moving_entity.distance_to_target = 9999
-    animation_handler.action = "previous_action"
+    mock_moving_entity.charge = 1
+    mock_moving_entity.frame_movement = (1.5, 0.0)
 
     animation_handler.Set_Action()
 
-    assert animation_handler.action == "previous_action"
+    assert animation_handler.action == "running"
 
 
 def test_set_animation_respects_lock(animation_handler):

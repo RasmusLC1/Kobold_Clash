@@ -26,9 +26,7 @@ class Animation_Handler(Base_Animation_Handler):
 
     def Set_Action(self):
         entity = self.entity
-        if entity.distance_to_target > 300:
-            return
-        if entity.charge > 0:
+        if entity.charge > 0 and entity.distance_to_target <= 300:
             self.Set_Animation(keys.attack)
         elif self.Is_Moving() or not self.Has_Idle_Animation():
             self.Set_Animation("running")

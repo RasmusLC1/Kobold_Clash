@@ -398,6 +398,62 @@ def test_retreat_behavior_clears_strategy_on_tick(mock_game, mock_entity):
             behavior_obj.Execute()
             assert bm.movement_behavior == MockKeys.run_away
 
-# Ability handler and individual ability tests have been moved to test_abilities.py.
-# ==============================================================================
-# END OF FILE
+def ranged_strategy(mock_game, mock_entity, distance):
+    mock_entity.distance_to_target = distance
+    mock_entity.Is_Paused.return_value = False
+    tile = MagicMock()
+    tile.scaled_pos = (96, 64)
+    tile.Get_Distance_To_Target.return_value = 50
+    mock_game.tilemap.Get_Floor_Tiles_Around.return_value = [tile]
+    strategies = Movement_Strategies(mock_game, mock_entity)
+    strategies.movement_strategy = keys.medium_range
+    strategies.target_tile_pos = tuple(mock_entity.pos)  # standing on its tile
+    return strategies
+
+
+def test_ranged_enemy_holds_position_when_in_range(mock_game, mock_entity):
+    strategies = ranged_strategy(mock_game, mock_entity, distance=140)
+
+    with patch("random.random", return_value=0.0):
+        strategies.Update_Movement_Logic()
+
+    mock_entity.Pause.assert_called_once()
+    mock_entity.Set_Direction.assert_not_called()
+
+
+def test_ranged_enemy_keeps_moving_when_out_of_range(mock_game, mock_entity):
+    strategies = ranged_strategy(mock_game, mock_entity, distance=250)
+
+    with patch("random.random", return_value=0.0):
+        strategies.Update_Movement_Logic()
+
+    mock_entity.Pause.assert_not_called()
+    mock_entity.Set_Direction.assert_called_once()
+
+
+def test_enemy_pauses_at_the_end_of_its_path_then_patrols_again(mock_game, mock_entity):
+    pf = Path_Finding(mock_game, mock_entity, "floor_layer")
+    pf.path = [(1, 2), (2, 2)]
+
+    assert pf.Path_Segment_Complete((2, 2)) is True
+    mock_entity.Pause.assert_called_once()
+
+    mock_entity.Is_Paused.return_value = True
+    pf.Navigate_Path()
+    mock_game.enemy_handler.Add_To_Patrol_Queue.assert_not_called()
+
+    mock_entity.Is_Paused.return_value = False
+    pf.Navigate_Path()
+    mock_game.enemy_handler.Add_To_Patrol_Queue.assert_called_once_with(mock_entity)
+
+
+@pytest.mark.parametrize("on_patrol, pauses", [(True, 1), (False, 0)])
+def test_only_patrolling_enemies_stop_along_the_way(mock_game, mock_entity, on_patrol, pauses):
+    mock_entity.on_patrol = on_patrol
+    pf = Path_Finding(mock_game, mock_entity, "floor_layer")
+    pf.path = [(1, 2), (2, 2), (3, 2), (4, 2)]
+
+    with patch("random.random", return_value=0.0):
+        pf.Path_Segment_Complete((2, 2))
+
+    assert mock_entity.Pause.call_count == pauses

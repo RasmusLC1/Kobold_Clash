@@ -4,6 +4,7 @@ from scripts.entities.decoration.shared.bones.bones import Bones
 from scripts.entities.moving_entities.enemies.behavior.intent_manager import Intent_Manager
 from scripts.engine.keys.keys import keys
 from scripts.entities.moving_entities.enemies.attribute_distributor.attribute_distributor import Attribute_Distributor
+from .behavior.pausing import Pause_Handler
 
 import math
 import pygame
@@ -54,6 +55,7 @@ class Enemy(Moving_Entity):
         self.attack_distance = self.size[0] * 2 
         self.distance_calculation_cooldown = 0
         self.on_patrol = False
+        self.pause_handler = Pause_Handler(self)
 
         self.locked_on_target = 0 
         self.attack_symbol_offset = 20
@@ -95,6 +97,9 @@ class Enemy(Moving_Entity):
         # 2. Run AI logic FIRST (This updates self.movement.direction via Calculate_Path_Segment)
         self.intent_manager.Update_Intent(delta_time)
         
+        # Pausing overrides whatever direction the AI picked
+        self.pause_handler.Update_Pause(delta_time)
+
         # 3. Grab the freshly calculated AI direction vector
         movement = self.movement.direction
         
@@ -141,10 +146,13 @@ class Enemy(Moving_Entity):
         if self.alert_cooldown:
             self.alert_cooldown = max(0, self.alert_cooldown - delta_time)
 
+
+
     def Set_Alert_Cooldown(self, amount):
         self.alert_cooldown = amount
 
     def Find_New_Path(self):
+        self.pause_handler.Stop_Pause()
         self.intent_manager.Find_New_Path()
 
     def Set_Direction(self, direction):
@@ -166,6 +174,7 @@ class Enemy(Moving_Entity):
         if final_damage > 0:
             self.Spawn_Damaged_Particles()
             self.Set_Damaged(True)
+            self.pause_handler.Stop_Pause()
         
         # Pass final modified damage downward to subtract from entity HP
         if not super().Damage_Taken(final_damage, effect, direction, attacker):
@@ -322,7 +331,11 @@ class Enemy(Moving_Entity):
         self.charge = charge
 
 
-    
+    def Pause(self, seconds):
+        return self.pause_handler.Pause(seconds)
+
+    def Is_Paused(self):
+        return self.pause_handler.Is_Paused()
 
 
     def Set_Ability(self, ability_name):
@@ -344,6 +357,8 @@ class Enemy(Moving_Entity):
         self.max_weapon_charge = amount
 
     def Set_target_spotted(self, state):
+        if state and not self.target_spotted:
+            self.pause_handler.Stop_Pause()
         self.target_spotted = state
 
     def Reset_Behavior(self):

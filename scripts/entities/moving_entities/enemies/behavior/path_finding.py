@@ -1,9 +1,16 @@
 
 import math
+import random
 import pygame
 
 # Pixels an entity can be off a tile's row or column and still be lined up with it
 ALIGN_TOLERANCE = 4
+
+# Seconds an enemy looks around at the end of its path before patrolling again
+PATROL_PAUSE = (2, 4)
+
+# Chance to stop and look around at each tile along a patrol
+PATROL_STOP_CHANCE = 0.05
 
 # Responsible for navigating dungeon
 class Path_Finding():
@@ -72,6 +79,8 @@ class Path_Finding():
     def Navigate_Path(self):
         # Pathfinding
         if len(self.path) < 2:
+            if not self.entity.Is_Paused():
+                self.Find_Patrol_Path()
             return False
         
         # Calculate the updated position
@@ -109,7 +118,14 @@ class Path_Finding():
         direction = pygame.math.Vector2(0, 0)
         self.entity.Set_Direction(direction) 
         self.path.pop(0)
+        if self.Should_Pause():
+            self.entity.Pause(random.uniform(*PATROL_PAUSE))
         return True
+
+    def Should_Pause(self):
+        if len(self.path) < 2: # That was the last tile
+            return True
+        return self.entity.on_patrol and random.random() < PATROL_STOP_CHANCE
 
     def Find_Shortest_Path(self) -> bool:
         if not self.entity.target:

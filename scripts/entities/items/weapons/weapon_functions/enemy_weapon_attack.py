@@ -32,7 +32,6 @@ class Enemy_Weapon_Attack():
         # self.attacking = max(int((self.weapon.speed) // entity.agility), self.weapon.attack_animation_max)
         self.attacking = max(0.1, 4 - (self.weapon.speed + entity.agility) / 10)
 
-        self.attack_animation_time = int(self.attacking / self.weapon.attack_animation_max)
         if entity.distance_to_target > self.weapon.entity.size[0] * 1.5:
             return
         self.weapon.Entity_Hit(self.game.player)

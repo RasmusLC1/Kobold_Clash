@@ -24,6 +24,7 @@ class Enemy_Pathfinding_Handler():
             self.patrol_queue.remove(entity)
 
         entity.Set_Target(destination)
+        entity.Set_On_Patrol(False) # It has somewhere to be, so no stopping on the way
         self.pathfinding_queue.append(entity)
 
     def Update_Pathfinding_Queue(self, delta_time):

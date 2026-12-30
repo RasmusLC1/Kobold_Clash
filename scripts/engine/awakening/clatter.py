@@ -16,6 +16,7 @@ class Clatter():
         self.awakening.Update()
         self.clatter_cooldown_handler.Tick(delta_time)
 
+    # clatter_range is in pixels
     def Generate_Clatter(self, center, clatter_range):
         if self.clatter_cooldown_handler.value > 0:
             return
@@ -24,10 +25,11 @@ class Clatter():
         self.Set_Clatter_Cooldown()
 
         clatter_range = self.Calculate_Silence_Modifier(clatter_range)
+        range_in_tiles = clatter_range / self.game.tilemap.tile_size # Enemy search counts in tiles
         self.awakening.Trigger_Awakening()
 
         nearby_enemies = [
-            enemy for enemy in self.game.enemy_handler.Find_Nearby_Enemies(self.game.player, clatter_range)
+            enemy for enemy in self.game.enemy_handler.Find_Nearby_Enemies(self.game.player, range_in_tiles)
             if enemy and not enemy.locked_on_target
         ]
 

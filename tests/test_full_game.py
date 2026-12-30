@@ -8,6 +8,8 @@ import pytest
 from main import Game
 from scripts.engine.keys.keys import keys
 from scripts.entities.entity.entities import PhysicsEntity
+from scripts.entities.items.weapons.close_combat.sceptre import Sceptre
+from scripts.entities.items.weapons.close_combat.staff import Staff
 
 FRAME = 1 / 60
 TILE_SIZE = 32
@@ -176,3 +178,49 @@ def test_enemies_walk_their_path_to_the_end(game):
         walked += 1
 
     assert walked > 0
+
+
+def test_paused_enemy_stands_still_until_it_is_hurt(game):
+    enemy = game.enemy_handler.enemies[0]
+    enemy.Pause(1)
+    enemy.target_spotted = True # Already seen, so spotting can't end the pause
+    enemy.pause_handler.Update_Pause(FRAME)
+
+    assert enemy.Is_Paused()
+    assert enemy.movement.direction.length() == 0
+    assert enemy.movement.velocity == [0.0, 0.0]
+
+    enemy.health = 1000
+    enemy.Damage_Taken(200) # Enough to get through armour
+    assert not enemy.Is_Paused()
+
+
+@pytest.mark.parametrize("weapon_class", [Sceptre, Staff])
+def test_enemy_can_attack_with_melee_magic_weapons(game, weapon_class):
+    enemy = game.enemy_handler.enemies[0]
+    enemy.Equip_Weapon(weapon_class(game, enemy.pos))
+    enemy.Trigger_Attack()
+    assert enemy.active_weapon.entity_attack_type.attacking > 0
+
+
+@pytest.mark.parametrize("enemy_type", [
+    keys.fire_spirit, keys.ice_spirit, keys.earth_elemental, keys.electric_elemental,
+    keys.poison_elemental, keys.minotaur, keys.medusa, keys.spider, keys.rift_stalker,
+])
+def test_crystal_cavern_enemies_have_an_idle_sheet(tmp_path, enemy_type):
+    assert enemy_type + "_idle" in start_game(tmp_path).assets
+
+
+def test_noise_only_alerts_enemies_within_its_pixel_range(game):
+    near, far = game.enemy_handler.enemies[:2]
+    x, y = game.player.pos
+    for enemy, distance in ((near, 400), (far, 700)):
+        enemy.pos = [x + distance, y]
+        enemy.locked_on_target = 0
+    game.enemy_handler.enemies[:] = [near, far]
+    game.enemy_handler.pathfinding_handler.pathfinding_queue.clear()
+    game.clatter.clatter_cooldown_handler.Set_Cooldown(0)
+
+    game.clatter.Generate_Clatter(game.player.pos, 500)
+
+    assert list(game.enemy_handler.pathfinding_handler.pathfinding_queue) == [near]

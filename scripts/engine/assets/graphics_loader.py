@@ -308,7 +308,7 @@ class Graphics_Loader:
 
     def Asset_Ice_Spirit_List(self):
         entities_assets = {
-            keys.ice_spirit: get_tiles_from_sheet('entities/enemies/elementals/ice_spirit/ice_spirit_idle.png', 3, 0, 0, 0, 32, 32),
+            keys.ice_spirit_idle: get_tiles_from_sheet('entities/enemies/elementals/ice_spirit/ice_spirit_idle.png', 3, 0, 0, 0, 32, 32),
             keys.ice_spirit_attack: get_tiles_from_sheet('entities/enemies/elementals/ice_spirit/ice_spirit_moving.png', 3, 0, 0, 0, 32, 32),
             keys.ice_spirit_running: get_tiles_from_sheet('entities/enemies/elementals/ice_spirit/ice_spirit_attacking.png', 3, 0, 0, 0, 32, 32),
         }
@@ -316,7 +316,7 @@ class Graphics_Loader:
 
     def Asset_Earth_Elemental_List(self):
         entities_assets = {
-            keys.earth_elemental: get_tiles_from_sheet('entities/enemies/elementals/earth_elemental/earth_elemental_idle.png', 3, 0, 0, 0, 48, 48),
+            keys.earth_elemental_idle: get_tiles_from_sheet('entities/enemies/elementals/earth_elemental/earth_elemental_idle.png', 3, 0, 0, 0, 48, 48),
             keys.earth_elemental_running: get_tiles_from_sheet('entities/enemies/elementals/earth_elemental/earth_elemental_running.png', 3, 0, 0, 0, 48, 48),
             keys.earth_elemental_attack: get_tiles_from_sheet('entities/enemies/elementals/earth_elemental/earth_elemental_attack.png', 3, 0, 0, 0, 48, 48),
         }
@@ -324,7 +324,7 @@ class Graphics_Loader:
 
     def Asset_medusa_List(self):
         entities_assets = {
-            keys.medusa: get_tiles_from_sheet('entities/enemies/mythical/medusa/IDLE.png', 5, 0, 0, 0, 150, 150),
+            keys.medusa_idle: get_tiles_from_sheet('entities/enemies/mythical/medusa/IDLE.png', 5, 0, 0, 0, 150, 150),
             keys.medusa_running: get_tiles_from_sheet('entities/enemies/mythical/medusa/MOVE.png', 3, 0, 0, 0, 150, 150),
             keys.medusa_attack_direct: get_tiles_from_sheet('entities/enemies/mythical/medusa/ATTACK1.png', 5, 0, 0, 0, 150, 150),
             keys.medusa_attack_ranged: get_tiles_from_sheet('entities/enemies/mythical/medusa/ATTACK2.png', 5, 0, 0, 0, 150, 150),
@@ -340,7 +340,7 @@ class Graphics_Loader:
 
     def Asset_minotaur_List(self):
         entities_assets = {
-            keys.minotaur: get_tiles_from_sheet('entities/enemies/mythical/minotaur/minotaur_idle.png', 3, 0, 0, 0, 64, 64),
+            keys.minotaur_idle: get_tiles_from_sheet('entities/enemies/mythical/minotaur/minotaur_idle.png', 3, 0, 0, 0, 64, 64),
             keys.minotaur_running: get_tiles_from_sheet('entities/enemies/mythical/minotaur/minotaur_running.png', 3, 0, 0, 0, 64, 64),
             keys.minotaur_attack: get_tiles_from_sheet('entities/enemies/mythical/minotaur/minotaur_attacking.png', 5, 0, 0, 0, 64, 64),
         }
@@ -348,7 +348,7 @@ class Graphics_Loader:
 
     def Asset_Electric_Elemental_List(self):
         entities_assets = {
-            keys.electric_elemental: get_tiles_from_sheet('entities/enemies/elementals/electric_elemental/electric_elemental_idle.png', 3, 0, 0, 0, 32, 32),
+            keys.electric_elemental_idle: get_tiles_from_sheet('entities/enemies/elementals/electric_elemental/electric_elemental_idle.png', 3, 0, 0, 0, 32, 32),
             keys.electric_elemental_running: get_tiles_from_sheet('entities/enemies/elementals/electric_elemental/electric_elemental_running.png', 3, 0, 0, 0, 32, 32),
             keys.electric_elemental_attack: get_tiles_from_sheet('entities/enemies/elementals/electric_elemental/electric_elemental_attack.png', 3, 0, 0, 0, 32, 32),
         }
@@ -356,7 +356,7 @@ class Graphics_Loader:
 
     def Asset_Poison_Elemental_List(self):
         entities_assets = {
-            keys.poison_elemental: get_tiles_from_sheet('entities/enemies/elementals/poison_elemental/poison_elemental_idle.png', 3, 0, 0, 0, 32, 32),
+            keys.poison_elemental_idle: get_tiles_from_sheet('entities/enemies/elementals/poison_elemental/poison_elemental_idle.png', 3, 0, 0, 0, 32, 32),
             keys.poison_elemental_running: get_tiles_from_sheet('entities/enemies/elementals/poison_elemental/poison_elemental_running.png', 3, 0, 0, 0, 32, 32),
             keys.poison_elemental_attack: get_tiles_from_sheet('entities/enemies/elementals/poison_elemental/poison_elemental_attack.png', 3, 0, 0, 0, 32, 32),
         }

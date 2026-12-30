@@ -5,6 +5,8 @@ import math
 from scripts.engine.keys.keys import keys
 
 PLAYER_FOUND_MAX = 5
+HOLD_CHANCE = 0.7 # Chance that a ranged enemy stands still when it is in range
+HOLD_TIME = (1, 2) # Seconds
 
 class Movement_Strategies():
 
@@ -20,7 +22,6 @@ class Movement_Strategies():
         self.line_of_sight_cooldown = 0
         self.direct_pathing_cooldown = 0
         self.target_tile_pos = None
-        self.in_range_cooldown = 0
         self.tile_check_timestamp = 0
 
         # Per-entity approach offset so direct enemies spread out naturally
@@ -71,9 +72,7 @@ class Movement_Strategies():
             return True
 
         # --- Ranged / loiter strategies: tile-based movement ---
-        if self.in_range_cooldown > 0:
-            self.in_range_cooldown -= delta_time
-        else:
+        if not self.entity.Is_Paused():
             self.Update_Movement_Logic()
         return True
 
@@ -119,7 +118,7 @@ class Movement_Strategies():
             return True
         return False
 
-    def Find_Tile_To_Pathfind_To(self, force_new=False):
+    def Find_Tile_To_Pathfind_To(self):
         max_range, min_range = self.attack_ranges.get(self.movement_strategy, (0, 0))
         if max_range == 0:
             return None
@@ -129,19 +128,19 @@ class Movement_Strategies():
         if not valid_tiles:
             return None
 
-        if not force_new:
-            if not self.Check_In_Range(max_range, min_range, entity_dist):
-                return None
+        if self.Hold_Position(max_range, min_range, entity_dist):
+            return None
 
         target_tile = random.choice(valid_tiles)
         self.target_tile_pos = target_tile.scaled_pos
         return self.target_tile_pos
 
-    def Check_In_Range(self, max_range, min_range, entity_dist):
-        if min_range <= entity_dist <= max_range:
-            self.in_range_cooldown = 2.0
-            if random.random() < 0.7:   # 70 % chance to hold position
-                return False
+    def Hold_Position(self, max_range, min_range, entity_dist):
+        if not min_range <= entity_dist <= max_range:
+            return False
+        if random.random() >= HOLD_CHANCE:
+            return False
+        self.entity.Pause(random.uniform(*HOLD_TIME))
         return True
 
     def Find_Tiles_In_Range(self, max_range, min_range, entity_dist):
@@ -176,14 +175,9 @@ class Movement_Strategies():
     def Update_Movement_Logic(self):
         entity_pos = self.entity.pos
 
-        if not self.target_tile_pos:
-            if not self.Find_Tile_To_Pathfind_To(force_new=False):
-                return False
-
-        distance_to_tile = self.Get_Distance(entity_pos, self.target_tile_pos)
-
-        if distance_to_tile < 12:
-            if not self.Find_Tile_To_Pathfind_To(force_new=True):
+        # Pick a new tile, or hold position, each time a tile is reached
+        if not self.target_tile_pos or self.Get_Distance(entity_pos, self.target_tile_pos) < 12:
+            if not self.Find_Tile_To_Pathfind_To():
                 return False
 
         self.Calculate_Direction(entity_pos)
@@ -199,7 +193,7 @@ class Movement_Strategies():
         if distance > 0:
             desired_velocity = desired_velocity.normalize()
 
-            # Gentle sideways drift when close — avoids pure circular orbiting
+            # Gentle sideways drift when close, avoids pure circular orbiting
             if self.entity.distance_to_target < 200:
                 player_pos = self.entity.target
                 to_player = pygame.math.Vector2(
