@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import MagicMock, call
 import pygame
-from scripts.engine.ray_caster import Ray_Caster, DEFAULT_ACTIVITY
+from scripts.engine.ray_caster import Ray_Caster, DEFAULT_ACTIVITY, ACTIVITY_DECAY
 
 # --- Fixtures ---
 
@@ -89,7 +89,7 @@ def test_process_tile_activity_in_range(mock_game, mock_tile):
     mock_tile.active = 10
     mock_tile.scaled_pos = (100, 100) # Distance squared = 20,000 (< 640,000)
     
-    is_active = raycaster._process_tile_activity(mock_tile, (0, 0))
+    is_active = raycaster._process_tile_activity(mock_tile, (0, 0), decay=1)
     
     assert is_active is True
     assert mock_tile.active == 9
@@ -100,10 +100,32 @@ def test_process_tile_activity_out_of_range(mock_game, mock_tile):
     mock_tile.active = 10
     mock_tile.scaled_pos = (2000, 2000) # Distance squared = 8,000,000 (> 640,000)
     
-    is_active = raycaster._process_tile_activity(mock_tile, (0, 0))
+    is_active = raycaster._process_tile_activity(mock_tile, (0, 0), decay=1)
     
     assert is_active is False
     assert mock_tile.active == 0
+
+@pytest.mark.parametrize("fps", [30, 60, 144])
+def test_tiles_fade_equally_fast_at_every_frame_rate(mock_game, fps):
+    raycaster = Ray_Caster(mock_game)
+    mock_game.player.pos = (0, 0)
+    tile = MagicMock(active=DEFAULT_ACTIVITY, scaled_pos=(0, 0))
+    raycaster.tiles = [tile]
+
+    for _ in range(fps * 2):
+        raycaster.Check_Tile_Active(1 / fps)
+
+    assert tile.active == pytest.approx(DEFAULT_ACTIVITY - 2 * ACTIVITY_DECAY)
+
+def test_seeing_a_faded_tile_again_does_not_add_it_twice(mock_game, mock_tile):
+    raycaster = Ray_Caster(mock_game)
+    mock_game.tilemap.Current_Tile.return_value = mock_tile
+    mock_tile.active = 0
+    raycaster.tiles = [mock_tile]
+
+    raycaster.Check_Tile((2, 2))
+
+    assert raycaster.tiles == [mock_tile]
 
 def test_check_tile_active_filters_list(mock_game):
     """Ensure Check_Tile_Active purges dead nodes entirely from the tracker array."""
@@ -114,7 +136,7 @@ def test_check_tile_active_filters_list(mock_game):
     tile2 = MagicMock(active=5, scaled_pos=(2000, 2000)) # Far tile
     raycaster.tiles = [tile1, tile2]
     
-    raycaster.Check_Tile_Active()
+    raycaster.Check_Tile_Active(1 / 60)
     
     assert tile1 in raycaster.tiles
     assert tile2 not in raycaster.tiles
@@ -130,7 +152,7 @@ def test_update_ticks_entities(mock_game, mock_tile):
     
     raycaster.Update(16.6)
     
-    raycaster.Check_Tile_Active.assert_called_once()
+    raycaster.Check_Tile_Active.assert_called_once_with(16.6)
     mock_tile.Set_Entity_Active.assert_called_once_with(16.6)
 
 
