@@ -4,6 +4,8 @@ import pygame
 ECHO_CLATTER_RANGE = 320 # Pixels, 10 tiles
 
 class DistanceStrategy:
+    needs_sight = True # False for enemies that find the player without seeing them
+
     def __init__(self, handler):
         self.handler = handler
 
@@ -13,10 +15,13 @@ class DistanceStrategy:
 
 class StandardDistanceCheck(DistanceStrategy):
     def check(self, max_distance, delta_time=0) -> bool:
-        return self.handler.entity.distance_to_target < max_distance
+        entity = self.handler.entity
+        return entity.distance_to_player < max_distance and entity.Has_Seen_Player()
 
 
 class EchoLocationDistanceCheck(DistanceStrategy):
+    needs_sight = False
+
     def __init__(self, handler):
         super().__init__(handler)
         # The timer now lives completely inside this specific ability strategy instance!
@@ -25,7 +30,7 @@ class EchoLocationDistanceCheck(DistanceStrategy):
     def check(self, max_distance, delta_time=0) -> bool:
         # 1. Physical proximity check first
         entity = self.handler.entity
-        if entity.distance_to_target >= max_distance:
+        if entity.distance_to_player >= max_distance:
             self.echo_linger_timer = 0.0
             return False
 

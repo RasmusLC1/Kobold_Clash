@@ -83,6 +83,9 @@ class Behavior_Manager():
         return self.ability_handler.Check_Player_Distance(self.max_distance, delta_time)
         
 
+    def Needs_Sight(self):
+        return self.ability_handler.Needs_Sight()
+
     def Check_Attack_Distance(self):
         if self.game.player.active_ability == keys.invisibility:
             return False

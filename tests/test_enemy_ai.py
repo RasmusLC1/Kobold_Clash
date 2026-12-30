@@ -162,7 +162,7 @@ def test_handle_line_of_sight_polling_and_memory_decay(mock_game, mock_entity):
     # Configure raycaster to allow visibility access
     with patch.object(ms, 'Line_Of_Sight', return_value=True) as mock_los:
         # Step 1: Clock ticks, sensor fires, finds target, activates memory tracking
-        remembered = ms.Handle_Line_Of_Sight(delta_time=0.1)
+        remembered = ms.Handle_Line_Of_Sight(delta_time=0.1, target_pos=mock_game.player.pos)
         assert ms.line_of_sight_cooldown == 1.0  # Reset sensor clock
         assert ms.player_found == pytest.approx(4.9)  # 5.0 - 0.1 decay step
         assert remembered is True
@@ -170,7 +170,7 @@ def test_handle_line_of_sight_polling_and_memory_decay(mock_game, mock_entity):
         
         # Step 2: Next frame, clock hasn't reached 0, bypasses expensive ray sensor
         mock_los.reset_mock()
-        ms.Handle_Line_Of_Sight(delta_time=0.1)
+        ms.Handle_Line_Of_Sight(delta_time=0.1, target_pos=mock_game.player.pos)
         mock_los.assert_not_called()
         assert ms.player_found == pytest.approx(4.8)
 
@@ -196,13 +196,39 @@ def test_movement_strategy_early_exits(mock_game, mock_entity):
     ms = Movement_Strategies(mock_game, mock_entity)
     
     # Case A: Too far away
-    mock_entity.distance_to_target = 350.0
+    mock_entity.distance_to_player = 350.0
     assert ms.Movement_Strategy(0.016) is False
     
     # Case B: Target player went invisible
-    mock_entity.distance_to_target = 100.0
+    mock_entity.distance_to_player = 100.0
     mock_game.player.active_ability = MockKeys.invisibility
     assert ms.Movement_Strategy(0.016) is False
+
+
+def test_patrolling_enemy_goes_for_the_player_it_sees(mock_game, mock_entity):
+    ms = Movement_Strategies(mock_game, mock_entity)
+    mock_entity.distance_to_target = 2000.0 # The patrol destination is far away
+    mock_entity.distance_to_player = 200.0
+
+    with patch.object(ms, 'Line_Of_Sight', return_value=True) as line_of_sight:
+        assert ms.Movement_Strategy(0.016) is True
+
+    line_of_sight.assert_called_once_with(mock_game.player.pos)
+    mock_entity.Target_Player.assert_called_once()
+
+
+def test_blind_enemy_goes_for_its_target_and_not_the_player(mock_game, mock_entity):
+    ms = Movement_Strategies(mock_game, mock_entity)
+    mock_entity.Needs_Sight.return_value = False
+    mock_entity.distance_to_target = 200.0 # A sound it heard
+    mock_entity.distance_to_player = 100.0
+
+    with patch.object(ms, 'Line_Of_Sight', return_value=True) as line_of_sight:
+        assert ms.Movement_Strategy(0.016) is True
+
+    line_of_sight.assert_called_once_with(mock_entity.target)
+    mock_entity.Target_Player.assert_not_called()
+
 
 def test_find_tiles_in_range_too_far_picks_closest_neighbor(mock_game, mock_entity):
     ms = Movement_Strategies(mock_game, mock_entity)

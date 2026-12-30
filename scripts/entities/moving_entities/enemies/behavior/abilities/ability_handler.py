@@ -165,6 +165,9 @@ class Ability_Handler():
         # Call the .check method on our active strategy object instance
         return self.player_distance_strategy.check(max_distance, delta_time)
 
+    def Needs_Sight(self):
+        return self.player_distance_strategy.needs_sight
+
     def Set_Player_Distance(self, type_key):
         # Fetch the class structure layout from your registry map
         strategy_class = DISTANCE_REGISTRY.get(type_key, DISTANCE_REGISTRY[keys.standard])

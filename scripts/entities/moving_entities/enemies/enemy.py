@@ -50,6 +50,7 @@ class Enemy(Moving_Entity):
         self.damaged = False 
 
         self.distance_to_target = 9999
+        self.distance_to_player = 9999 # Not the same as the target, on patrol that is the destination
         self.target = self.game.player.pos
         self.target_spotted = False
         self.attack_distance = self.size[0] * 2 
@@ -127,15 +128,28 @@ class Enemy(Moving_Entity):
          
         max_distance_cooldown = random.uniform(0.2, 0.3) # randomise time to prevent simultaneous updates
         self.distance_calculation_cooldown = max_distance_cooldown
+        player_pos = self.game.player.pos
+        self.distance_to_player = math.hypot(player_pos[0] - self.pos[0], player_pos[1] - self.pos[1])
         if not self.target:
             return
         
         self.distance_to_target = math.sqrt((self.target[0] - self.pos[0]) ** 2 + (self.target[1] - self.pos[1]) ** 2)
 
 
+    # Go after the player instead of the current target, for example the patrol destination
+    def Target_Player(self):
+        self.Set_Target(self.game.player.pos)
+        self.distance_to_target = self.distance_to_player
+
     def Set_Charge_To_Max(self):
         self.charge = self.max_weapon_charge
     
+    def Has_Seen_Player(self):
+        return self.intent_manager.Has_Seen_Player()
+
+    def Needs_Sight(self):
+        return self.intent_manager.Needs_Sight()
+
     def Movement_Strategy(self, delta_time):
         return self.intent_manager.Movement_Strategy(delta_time)
     

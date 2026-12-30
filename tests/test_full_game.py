@@ -224,3 +224,23 @@ def test_noise_only_alerts_enemies_within_its_pixel_range(game):
     game.clatter.Generate_Clatter(game.player.pos, 500)
 
     assert list(game.enemy_handler.pathfinding_handler.pathfinding_queue) == [near]
+
+
+@pytest.mark.parametrize("wall_between", [False, True])
+def test_patrolling_enemy_notices_the_player_only_in_sight(game, wall_between):
+    enemy, other = game.enemy_handler.enemies[:2]
+    game.enemy_handler.enemies[:] = [enemy, other]
+    x, y = game.player.pos
+    enemy.pos = [x + 64, y]
+    other.pos = [x + 3000, y]
+    enemy.Set_Target(other.pos)
+    enemy.Set_On_Patrol(True)
+    enemy.distance_calculation_cooldown = 0
+    strategies = enemy.intent_manager.movement_strategies
+    strategies.player_found = strategies.line_of_sight_cooldown = 0
+    strategies.Line_Of_Sight = lambda pos: not wall_between
+
+    enemy.Update(game.tilemap, 1 / 60)
+
+    assert enemy.target_spotted is not wall_between
+    assert (enemy.target is game.player.pos) is not wall_between
