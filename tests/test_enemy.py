@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch, call
 
 from scripts.entities.moving_entities.enemies.enemy_spawner import Enemy_Spawner
 from scripts.entities.moving_entities.enemies.enemy_pathfinding_handler import Enemy_Pathfinding_Handler
-from scripts.entities.moving_entities.enemies.enemy_handler import Enemy_Handler
+from scripts.entities.moving_entities.enemies.enemy_handler import Enemy_Handler, MAX_ENEMIES
 from scripts.engine.keys.keys import keys
 from scripts.entities.moving_entities.enemies.behavior.abilities.ability_handler import Ability_Handler
 from scripts.entities.moving_entities.enemies.behavior.abilities.distance_functions import DISTANCE_REGISTRY
@@ -180,7 +180,7 @@ def test_clear_enemies_wipes_all_collections_and_latches(mock_game, mock_enemy):
 
 def test_enemy_spawner_respects_hard_cap_threshold(mock_game):
     handler = Enemy_Handler(mock_game)
-    handler.enemies = [MagicMock() for _ in range(51)]
+    handler.enemies = [MagicMock() for _ in range(MAX_ENEMIES + 1)]
 
     result = handler.Enemy_Spawner(pos=(100, 100), type="kobold")
     assert result is True
