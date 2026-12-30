@@ -2,7 +2,7 @@ from .validate_floor_tiles import Check_Floor_Tile
 import random
 
 
-MAX_FAILURE = 50
+MIN_ATTEMPTS = 50 # So a decoration that spawns once gets more than a few tries
 ATTEMPTS_PER_DEOCRATION = 3
 
 class Select_Floor_Tiles():
@@ -27,7 +27,7 @@ class Select_Floor_Tiles():
 
 
     def _Calculate_Max_Failure(self, amount):
-        return min(amount * ATTEMPTS_PER_DEOCRATION, MAX_FAILURE)
+        return max(amount * ATTEMPTS_PER_DEOCRATION, MIN_ATTEMPTS)
 
     def Select_Floor_Tiles(self, amount,
                            check_for_path_to_player = False, is_large = False):
