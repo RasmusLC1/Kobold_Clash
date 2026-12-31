@@ -1,18 +1,19 @@
 # Kobold Clash
 
-A 2D roguelike dungeon crawler built from scratch in Python and Pygame, with no game engine, ECS or physics library. Pathfinding, lighting, level generation, enemy AI, save/load and the effect system are all hand-written.
+A 2D roguelike dungeon crawler built from scratch in Python and Pygame, with no game engine, Entity Component System or physics library. Pathfinding, lighting, level generation, enemy AI, save/load and the effect system are all hand-written.
 
 I started this in August 2024 and have kept building on it since. It's partly a game I'd like to release, and partly a place to practise maintaining a large codebase the way I would at work.
 
 ## Why build the engine instead of using one
 
-I wanted to understand the problems an engine solves for you instead of relying on the solution. A* for 50 enemies without stutter, fog-of-war that doesn't leak through corners, and saving a deeply interconnected world without corrupting it are all easy to wave away with "the engine handles that." Here I couldn't.
+I wanted to understand the problems an engine solves for you instead of relying on the solution. A* for 100 enemies without stutter, fog-of-war that doesn't leak through corners, and saving a deeply interconnected world without corrupting it are all things that engines usually handles behind the scenes. But I wanted to understand how and this is the project that taught me.
 
 The trade-off is real: this took much longer than using Godot or Unity, and the older systems (inventory and weapons, in particular) show it. But the newer systems, like the enemy AI, show why it was worth it and how much I've learnt from this project.
 
 ## What's in the game
 
-- **Two dungeon types**, the Ancient Tomb and the Crystal Caverns, each with its own enemies, decorations, traps and tile set. New runs currently always generate the Crystal Caverns; the Ancient Tomb is switched off in `level_loader.py` while I work on it
+- **Two dungeon types**, the Ancient Tomb and the Crystal Caverns, each with its own enemies, decorations, traps and tile set. New runs currently always generate the Crystal Caverns; the Ancient Tomb is switched off in `level_loader.py` while I work on it. Later more dungeons will be added, for now the focus is on engine over content.
+- **Responsive AI** There are two seperate AI's running in the game. The first and most obvious is the enemies AI, they can pathfind, patrol, react to player decisions, analyse terrain etc. The second is more hidden and acts as a game master, called "The Awakening", this responds to player actions and spawns enemies, applies buffs and debuffs and changes the dungeon.
 - **Procedurally generated levels** with lakes, loot rooms and boss rooms
 - **A large enemy roster:** skeletons, dwellers, void spawn, elementals and mythical bosses
 - **Combat** with melee, ranged and magic weapons, shields, bombs and a rune system
@@ -33,7 +34,7 @@ The trade-off is real: this took much longer than using Godot or Unity, and the 
 ## Systems worth looking at
 
 ### Pathfinding queue
-Running full A* for 50+ enemies on the same frame causes stutter, so requests are spread across frames. `Enemy_Pathfinding_Handler` uses a `deque` for O(1) queue operations and two priority streams: enemies actively chasing the player, and a low-priority one for idle patrols, so patrolling never competes with combat. Sorting is throttled to once per frame with a simple latch instead of on every insertion.
+Running full A* for 100+ enemies on the same frame causes stutter, so requests are spread across frames. `Enemy_Pathfinding_Handler` uses a `deque` for O(1) queue operations and two priority streams: enemies actively chasing the player, and a low-priority one for idle patrols, so patrolling never competes with combat. Sorting is throttled to once per frame with a simple latch instead of on every insertion.
 
 Paths prefer routes with some clearance from the walls. If there isn't one, enemies up to one tile wide fall back to a map that allows narrow corridors, while larger enemies stay out of gaps they can't fit through.
 
