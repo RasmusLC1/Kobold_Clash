@@ -42,6 +42,12 @@ class Intent_Manager():
     def Movement_Strategy(self, delta_time):
         return self.movement_strategies.Movement_Strategy(delta_time)
     
+    def Has_Seen_Player(self):
+        return self.movement_strategies.Has_Seen_Player()
+
+    def Needs_Sight(self):
+        return self.behavior_manager.Needs_Sight()
+
     def Get_Attack_Charge(self):
         return self.behavior_manager.Get_Attack_Charge()
     

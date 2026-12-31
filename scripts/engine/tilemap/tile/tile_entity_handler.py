@@ -10,7 +10,7 @@ class Tile_Entity_Handler:
         if not entity:
             return
         self.entities[entity.ID] = entity
-        entity.Set_Active(self.tile.active)
+        entity.Set_Active(int(self.tile.active)) # Entities use it as opacity, so whole numbers only
         if self.tile.trap:
             self.tile.trap.Add_Entity(entity)
 
@@ -25,7 +25,7 @@ class Tile_Entity_Handler:
             return
         
         for entity in self.entities.values():
-            entity.Update_Active(self.tile.active)
+            entity.Update_Active(int(self.tile.active))
 
         self.update_entity_cooldown = 0.1
 

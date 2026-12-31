@@ -12,7 +12,7 @@ from scripts.entities.moving_entities.enemies.enemy_handler import Enemy_Handler
 from scripts.engine.lights.light_handler import Light_Handler
 from scripts.interface.inventory.inventory_handler import Inventory_Handler
 
-MAX_LEVEL_ATTEMPTS = 5
+MAX_LEVEL_ATTEMPTS = 40
 
 
 class Level_Loader():

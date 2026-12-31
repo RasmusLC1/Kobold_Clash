@@ -4,6 +4,7 @@ from scripts.engine.utility.rect_handler import Rect_Handler
 
 # Basic raycasting attributes
 DEFAULT_ACTIVITY = 700
+ACTIVITY_DECAY = 144 # Activity lost per second, a tile fades out in just under 5 seconds
 NUM_LINES = 100 
 SPREAD_ANGLE = 360  
 ANGLE_INCREMENT = SPREAD_ANGLE / (NUM_LINES - 1) if NUM_LINES > 1 else 0
@@ -48,7 +49,7 @@ class Ray_Caster():
                 print(f"RAYCASTER TILE NOT FOUND AT {tile_key}")
 
     def Update(self, delta_time):
-        self.Check_Tile_Active()
+        self.Check_Tile_Active(delta_time)
         self.Update_Entities(delta_time)
 
     def Update_Entities(self, delta_time):
@@ -56,15 +57,16 @@ class Ray_Caster():
             tile.Set_Entity_Active(delta_time)
 
     # Optimized filtering using list comprehension
-    def Check_Tile_Active(self):
+    def Check_Tile_Active(self, delta_time):
         p_pos = self.game.player.pos
+        decay = ACTIVITY_DECAY * delta_time
         # Rebuild list only with active tiles that are within distance
-        self.tiles = [tile for tile in self.tiles if self._process_tile_activity(tile, p_pos)]
+        self.tiles = [tile for tile in self.tiles if self._process_tile_activity(tile, p_pos, decay)]
 
     # Helper to handle individual tile logic during filter
-    def _process_tile_activity(self, tile, player_pos):
+    def _process_tile_activity(self, tile, player_pos, decay):
         if tile.active:
-            tile.active -= 1
+            tile.active = max(0, tile.active - decay)
         
         dx = player_pos[0] - tile.scaled_pos[0]
         dy = player_pos[1] - tile.scaled_pos[1]
@@ -96,7 +98,8 @@ class Ray_Caster():
 
     def Add_Tile(self, tilemap, tile):
         tile.Set_Active(DEFAULT_ACTIVITY)
-        self.tiles.append(tile)
+        if tile not in self.tiles: # Faded tiles stay in the list while the player is near
+            self.tiles.append(tile)
         tilemap.Add_Tile_To_Minimap(tile)
 
     def Clear_Entity_From_Tiles(self, entity_ID):

@@ -7,6 +7,7 @@ import pytest
 
 from main import Game
 from scripts.engine.keys.keys import keys
+from scripts.entities.decoration.decoration_spawning.select_floor_tiles import Select_Floor_Tiles
 from scripts.entities.entity.entities import PhysicsEntity
 from scripts.entities.items.weapons.close_combat.sceptre import Sceptre
 from scripts.entities.items.weapons.close_combat.staff import Staff
@@ -224,3 +225,63 @@ def test_noise_only_alerts_enemies_within_its_pixel_range(game):
     game.clatter.Generate_Clatter(game.player.pos, 500)
 
     assert list(game.enemy_handler.pathfinding_handler.pathfinding_queue) == [near]
+
+
+@pytest.mark.parametrize("wall_between", [False, True])
+def test_patrolling_enemy_notices_the_player_only_in_sight(game, wall_between):
+    enemy, other = game.enemy_handler.enemies[:2]
+    game.enemy_handler.enemies[:] = [enemy, other]
+    x, y = game.player.pos
+    enemy.pos = [x + 64, y]
+    other.pos = [x + 3000, y]
+    enemy.Set_Target(other.pos)
+    enemy.Set_On_Patrol(True)
+    enemy.distance_calculation_cooldown = 0
+    strategies = enemy.intent_manager.movement_strategies
+    strategies.player_found = strategies.line_of_sight_cooldown = 0
+    strategies.Line_Of_Sight = lambda pos: not wall_between
+
+    enemy.Update(game.tilemap, 1 / 60)
+
+    assert enemy.target_spotted is not wall_between
+    assert (enemy.target is game.player.pos) is not wall_between
+
+
+def test_failed_levels_are_regenerated(tmp_path, monkeypatch):
+    game = start_game(tmp_path)
+    loader = game.level_loader
+    initialise = loader.Initialise_Level
+    results = []
+
+    def fail_twice():
+        results.append(len(results) >= 2 and initialise())
+        return results[-1]
+
+    monkeypatch.setattr(loader, "Initialise_Level", fail_twice)
+    random.seed(2)
+    game.state_machine.New_Game()
+
+    assert results[:2] == [False, False]
+    assert results[-1]
+
+
+def test_failed_levels_stop_with_a_clear_error(tmp_path, monkeypatch):
+    monkeypatch.setattr("scripts.game.level_loader.MAX_LEVEL_ATTEMPTS", 2)
+    game = start_game(tmp_path)
+    monkeypatch.setattr(game.level_loader, "Initialise_Level", lambda: False)
+
+    with pytest.raises(RuntimeError, match="after 2 attempts"):
+        game.state_machine.New_Game()
+
+
+def test_failed_floor_tiles_do_not_stop_a_single_decoration(game):
+    picker = Select_Floor_Tiles(game)
+    tries = []
+
+    def only_the_tenth_tile_fits(tile, *args):
+        tries.append(tile)
+        return len(tries) == 10
+
+    picker.floor_tile_validator.Verify_Tile = only_the_tenth_tile_fits
+
+    assert picker.Select_Floor_Tiles(1) == [tries[9]]
