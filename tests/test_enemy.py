@@ -180,7 +180,7 @@ def test_clear_enemies_wipes_all_collections_and_latches(mock_game, mock_enemy):
 
 def test_enemy_spawner_respects_hard_cap_threshold(mock_game):
     handler = Enemy_Handler(mock_game)
-    handler.enemies = [MagicMock() for _ in range(MAX_ENEMIES + 1)]
+    handler.enemies = [MagicMock() for _ in range(MAX_ENEMIES)]
 
     result = handler.Enemy_Spawner(pos=(100, 100), type="kobold")
     assert result is True

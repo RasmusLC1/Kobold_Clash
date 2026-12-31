@@ -101,7 +101,7 @@ class Enemy_Handler():
         if not type:
             type = self.Get_Random_Enemy_Type()
         
-        if len(self.enemies) > MAX_ENEMIES:
+        if len(self.enemies) >= MAX_ENEMIES:
             return True
         
         base_type = type
