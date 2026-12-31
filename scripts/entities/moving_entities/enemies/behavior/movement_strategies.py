@@ -5,6 +5,7 @@ import math
 from scripts.engine.keys.keys import keys
 
 PLAYER_FOUND_MAX = 5
+SIGHT_RANGE = 300 # Pixels
 HOLD_CHANCE = 0.7 # Chance that a ranged enemy stands still when it is in range
 HOLD_TIME = (1, 2) # Seconds
 
@@ -55,16 +56,21 @@ class Movement_Strategies():
     #  Main entry point called every frame                                 #
     # ------------------------------------------------------------------ #
     def Movement_Strategy(self, delta_time) -> bool:
-        if not self.entity.target:
+        needs_sight = self.entity.Needs_Sight()
+        if not needs_sight and not self.entity.target:
             return False
-        if self.entity.distance_to_target > 300:
+        distance = self.entity.distance_to_player if needs_sight else self.entity.distance_to_target
+        if distance > SIGHT_RANGE:
             return False
         if self.game.player.active_ability == keys.invisibility:
             return False
         if self.entity.active_ability == keys.invulnerable:
             return False
-        if not self.Handle_Line_Of_Sight(delta_time):
+        look_at = self.game.player.pos if needs_sight else self.entity.target
+        if not self.Handle_Line_Of_Sight(delta_time, look_at):
             return False
+        if needs_sight:
+            self.entity.Target_Player()
 
         # --- Direct charge: skip tile logic, aim straight at player ---
         if self.movement_strategy == keys.direct:
@@ -229,13 +235,13 @@ class Movement_Strategies():
     # ------------------------------------------------------------------ #
     #  Line-of-sight                                                       #
     # ------------------------------------------------------------------ #
-    def Handle_Line_Of_Sight(self, delta_time):
+    def Handle_Line_Of_Sight(self, delta_time, target_pos):
         
         if self.line_of_sight_cooldown > 0:
             self.line_of_sight_cooldown -= delta_time
         else:
             self.line_of_sight_cooldown = 1.0
-            if self.Line_Of_Sight(self.entity.target):
+            if self.Line_Of_Sight(target_pos):
                 self.player_found = PLAYER_FOUND_MAX
                 self.Trigger_Player_Found()
 
@@ -243,6 +249,9 @@ class Movement_Strategies():
             self.player_found -= delta_time
             return True
         return False
+
+    def Has_Seen_Player(self):
+        return self.player_found > 0
 
     def Trigger_Player_Found(self):
         if self.entity.alert_cooldown:

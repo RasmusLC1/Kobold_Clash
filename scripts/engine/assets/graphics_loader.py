@@ -450,7 +450,7 @@ class Graphics_Loader:
             keys.torch_idle: get_tiles_from_sheet('items/weapons/torch/torch_idle.png', 3, 0, 0, 0, 32, 32),
             keys.torch_running_down: get_tiles_from_sheet('items/weapons/torch/torch_running_down.png', 5, 0, 0, 0, 32, 32),
             keys.torch_running_up: get_tiles_from_sheet('items/weapons/torch/torch_running_up.png', 5, 0, 0, 0, 32, 32),
-            keys.torch_cut: get_tiles_from_sheet('items/weapons/torch/torch_attack.png', 4, 0, 0, 0, 48, 48),
+            keys.torch_cut: get_tiles_from_sheet('items/weapons/torch/Torch_attack.png', 4, 0, 0, 0, 48, 48),
 
             keys.halberd: get_tiles_from_sheet('items/weapons/halberd/halberd.png', 0, 0, 0, 0, 32, 32),
             keys.halberd_idle: get_tiles_from_sheet('items/weapons/halberd/halberd_idle.png',4, 0, 0, 0, 32, 32),
@@ -564,11 +564,11 @@ class Graphics_Loader:
             keys.potion_table: get_tiles_from_sheet('decoration/tables/potion_table.png', 0, 0, 0, 0, 64, 64),
             keys.door_basic: get_tiles_from_sheet('decoration/door/door_closed.png', 0, 0, 0, 0, 32, 32),
             keys.fragile_wall: get_tiles_from_sheet('decoration/door/fragile_wall.png', 0, 0, 0, 0, 32, 32),
-            keys.rune_shrine: get_tiles_from_sheet('decoration/shrine/rune_shrine.png', 3, 0, 0, 0, 64, 64),
-            keys.portal_shrine: get_tiles_from_sheet('decoration/shrine/portal_shrine.png', 3, 0, 0, 0, 64, 64),
-            keys.hunter_shrine: get_tiles_from_sheet('decoration/shrine/hunter_shrine.png', 2, 0, 0, 0, 64, 64),
-            keys.blood_shrine: get_tiles_from_sheet('decoration/shrine/blood_shrine.png', 3, 0, 0, 0, 64, 64),
-            keys.sacrifice_shrine: get_tiles_from_sheet('decoration/shrine/sacrifice_shrine.png', 3, 0, 0, 0, 64, 64),
+            keys.rune_shrine: get_tiles_from_sheet('decoration/Shrine/rune_shrine.png', 3, 0, 0, 0, 64, 64),
+            keys.portal_shrine: get_tiles_from_sheet('decoration/Shrine/portal_shrine.png', 3, 0, 0, 0, 64, 64),
+            keys.hunter_shrine: get_tiles_from_sheet('decoration/Shrine/hunter_shrine.png', 2, 0, 0, 0, 64, 64),
+            keys.blood_shrine: get_tiles_from_sheet('decoration/Shrine/blood_shrine.png', 3, 0, 0, 0, 64, 64),
+            keys.sacrifice_shrine: get_tiles_from_sheet('decoration/Shrine/sacrifice_shrine.png', 3, 0, 0, 0, 64, 64),
             keys.teleportation_circle: get_tiles_from_sheet('decoration/interactive/teleportation_circle.png', 0, 0, 0, 0, 32, 32),
             keys.campfire: get_tiles_from_sheet('decoration/interactive/campfire.png', 4, 0, 0, 0, 32, 32),
             keys.lever: get_tiles_from_sheet('decoration/interactive/lever.png', 1, 0, 0, 0, 32, 32),
@@ -605,12 +605,12 @@ class Graphics_Loader:
     def Asset_Environment_List(self):
         Environment_assets = {
             keys.lava_env: get_tiles_from_sheet('environment/lava.png', 2, 0, 0, 0, 32, 32),
-            keys.shallow_water_env: get_tiles_from_sheet('environment/water.png', 2, 0, 32, 0, 32, 32),
-            keys.medium_water_env: get_tiles_from_sheet('environment/water.png', 2, 0, 32, 32, 32, 32),
-            keys.deep_water_env: get_tiles_from_sheet('environment/water.png', 2, 0, 32, 32, 32, 32),
-            keys.shallow_ice_env: get_tiles_from_sheet('environment/water.png', 1, 0, 112, 0, 32, 32),
-            keys.medium_ice_env: get_tiles_from_sheet('environment/water.png', 1, 0, 112, 32, 32, 32),
-            keys.deep_ice_env: get_tiles_from_sheet('environment/water.png', 1, 0, 112, 32, 32, 32),
+            keys.shallow_water_env: get_tiles_from_sheet('environment/Water.png', 2, 0, 32, 0, 32, 32),
+            keys.medium_water_env: get_tiles_from_sheet('environment/Water.png', 2, 0, 32, 32, 32, 32),
+            keys.deep_water_env: get_tiles_from_sheet('environment/Water.png', 2, 0, 32, 32, 32, 32),
+            keys.shallow_ice_env: get_tiles_from_sheet('environment/Water.png', 1, 0, 112, 0, 32, 32),
+            keys.medium_ice_env: get_tiles_from_sheet('environment/Water.png', 1, 0, 112, 32, 32, 32),
+            keys.deep_ice_env: get_tiles_from_sheet('environment/Water.png', 1, 0, 112, 32, 32, 32),
         }
         self.assets.update(Environment_assets)
 
@@ -657,9 +657,9 @@ class Graphics_Loader:
             keys.poison_resistance + '_' + keys.half: get_tiles_from_sheet('items/potions/poison_resistance_potions/poison_resistance_half.png', 2, 2, 0, 0, 32, 32),
             keys.poison_resistance + '_' + keys.low: get_tiles_from_sheet('items/potions/poison_resistance_potions/poison_resistance_low.png', 2, 2, 0, 0, 32, 32),
 
-            keys.purple + '_' + keys.full: get_tiles_from_sheet('items/potions/Purplepotions/Purple_full.png', 2, 2, 0, 0, 32, 32),
-            keys.purple + '_' + keys.half: get_tiles_from_sheet('items/potions/Purplepotions/Purple_half.png', 2, 2, 0, 0, 32, 32),
-            keys.purple + '_' + keys.low: get_tiles_from_sheet('items/potions/Purplepotions/Purple_low.png', 2, 2, 0, 0, 32, 32),
+            keys.purple + '_' + keys.full: get_tiles_from_sheet('items/potions/Purplepotions/purple_full.png', 2, 2, 0, 0, 32, 32),
+            keys.purple + '_' + keys.half: get_tiles_from_sheet('items/potions/Purplepotions/purple_half.png', 2, 2, 0, 0, 32, 32),
+            keys.purple + '_' + keys.low: get_tiles_from_sheet('items/potions/Purplepotions/purple_low.png', 2, 2, 0, 0, 32, 32),
 
             keys.frozen_resistance + '_' + keys.full: get_tiles_from_sheet('items/potions/freeze_resistance_potions/freeze_resistance_full.png', 2, 2, 0, 0, 32, 32),
             keys.frozen_resistance + '_' + keys.half: get_tiles_from_sheet('items/potions/freeze_resistance_potions/freeze_resistance_half.png', 2, 2, 0, 0, 32, 32),
@@ -746,11 +746,11 @@ class Graphics_Loader:
 
     def Asset_Ingots(self):
         loot = {
-            keys.Steel_ingot: get_tiles_from_sheet('items/ingots/Steel_ingot.png', 0, 0, 0, 0, 32, 32),
+            keys.Steel_ingot: get_tiles_from_sheet('items/ingots/steel_ingot.png', 0, 0, 0, 0, 32, 32),
             keys.jade_ingot: get_tiles_from_sheet('items/ingots/jade_ingot.png', 0, 0, 0, 0, 32, 32),
             keys.copper_ingot: get_tiles_from_sheet('items/ingots/copper_ingot.png', 0, 0, 0, 0, 32, 32),
-            keys.Gold_ingot: get_tiles_from_sheet('items/ingots/Gold_ingot.png', 0, 0, 0, 0, 32, 32),
-            keys.Silver_ingot: get_tiles_from_sheet('items/ingots/Silver_ingot.png', 0, 0, 0, 0, 32, 32),
+            keys.Gold_ingot: get_tiles_from_sheet('items/ingots/gold_ingot.png', 0, 0, 0, 0, 32, 32),
+            keys.Silver_ingot: get_tiles_from_sheet('items/ingots/silver_ingot.png', 0, 0, 0, 0, 32, 32),
         }
         self.assets.update(loot)
 

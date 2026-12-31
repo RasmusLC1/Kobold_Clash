@@ -2,6 +2,8 @@ import pygame
 import math
 from scripts.engine.keys.keys import keys
 
+darkened_tiles = {} # (sub_type, variant, darkness) -> finished image
+
 class Tile_Renderer:
     __slots__ = ['tile', 'sprite', 'rendered_surface', 'render_x', 'render_y']
 
@@ -24,12 +26,8 @@ class Tile_Renderer:
         if not self.sprite:
             return
 
-        # Get the tile surface from the assets
-        self.rendered_surface = self.sprite.copy()
-        # Adjust the tile activeness calculation
+        # Work out the darkness exactly as before
         tile_activeness = max(0, min(255, 700 - self.tile.active))
-        
-        # Apply a non-linear scaling for a smoother transition
         tile_darken_factor = min(255, (255 * (1 - math.exp(-tile_activeness / 255)) + 150))
         light_level = self.tile.light_level
         if light_level > 0:
@@ -38,14 +36,21 @@ class Tile_Renderer:
             light_level = 1
         tile_darken_factor = max(0, min(220, tile_darken_factor - light_level))
 
-        # Create a darkening surface with an alpha channel
-        darkening_surface = pygame.Surface(self.rendered_surface.get_size(), flags=pygame.SRCALPHA)
-        darkening_surface.fill((0, 0, 0, int(tile_darken_factor)))
-        
-        # Blit the darkening surface onto the tile surface
-        self.rendered_surface.blit(darkening_surface, (0, 0))
+        # Only build the image the first time this combination is needed
+        darkness = int(tile_darken_factor)
+        key = (self.tile.sub_type, self.tile.variant, darkness)
+        if key not in darkened_tiles:
+            self._Set_Darkened_Tile(darkness, key)
 
-        self.tile.needs_redraw = False  # Reset flag
+        self.rendered_surface = darkened_tiles[key] # Shared between tiles, so never draw on it
+        self.tile.needs_redraw = False
+
+    def _Set_Darkened_Tile(self, darkness, key):
+        surface = self.sprite.copy()
+        darkening_surface = pygame.Surface(surface.get_size(), flags=pygame.SRCALPHA)
+        darkening_surface.fill((0, 0, 0, darkness))
+        surface.blit(darkening_surface, (0, 0))
+        darkened_tiles[key] = surface
         
     def Render(self, surf, offset):
         if not self.sprite:

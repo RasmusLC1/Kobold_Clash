@@ -83,7 +83,6 @@ class Unstable_Crystal(Trap):
     def _Check_If_Explode(self, nearby_entities):
         
         for entity in nearby_entities:
-            print(entity)
             if not self.explosion_rect().colliderect(entity.rect()):
                 continue
             self.Explode()

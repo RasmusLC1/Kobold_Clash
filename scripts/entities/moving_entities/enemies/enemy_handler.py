@@ -6,6 +6,7 @@ from scripts.engine.keys.keys import keys
 import random
 
 INTIAL_ENEMIES = 5
+MAX_ENEMIES = 100
 SPAWN_CLEARANCE = 64 # Pixels, size of the largest enemies
 SPAWN_ATTEMPTS = 20
 
@@ -100,7 +101,7 @@ class Enemy_Handler():
         if not type:
             type = self.Get_Random_Enemy_Type()
         
-        if len(self.enemies) > 50:
+        if len(self.enemies) > MAX_ENEMIES:
             return True
         
         base_type = type

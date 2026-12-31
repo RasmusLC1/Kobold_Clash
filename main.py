@@ -13,10 +13,8 @@ class Game:
         self.input_update = Input_Update(self)
         self.clock = pygame.time.Clock()
 
-
-        
     def Update_Display(self):
-        self.screen.blit(pygame.transform.scale(self.display, self.screen.get_size()), (0,0))
+        pygame.transform.scale(self.display, self.screen.get_size(), self.screen)
         pygame.display.update()
         
 
@@ -24,7 +22,7 @@ class Game:
         while True:
             self.delta_time = min(self.clock.tick(144) / 1000, 0.1) # Delta time clamped to 0.1 to prevent physics bugs    
             fps = int(self.clock.get_fps())
-            pygame.display.set_caption(f'Dungeon Crawler             FPS: {fps}')
+            pygame.display.set_caption(f'Kobold Clash             FPS: {fps}')
             
             self.state_machine.Game_State(self.delta_time)
             self.input_update.Input_Handler()

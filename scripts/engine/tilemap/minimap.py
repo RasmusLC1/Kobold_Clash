@@ -1,4 +1,5 @@
 import pygame
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 
 class Minimap:
     def __init__(self, game, tilemap):
@@ -11,6 +12,8 @@ class Minimap:
         # Use SRCALPHA to allow transparency
         self.minimap_display = pygame.Surface((self.size, self.size), pygame.SRCALPHA)
         self.zoom = 0.8
+        self.update_cooldown = Cooldown_Handler(max_value=0.3) 
+
 
     def Get_Tiles(self):
         return self.tiles.keys()
@@ -19,33 +22,34 @@ class Minimap:
 
     def Clear(self):
         self.tiles.clear()
+        self.update_cooldown.Set_Cooldown(0)
 
     def Add_Tile_To_Minimap(self, tile):
         if tile.pos not in self.tiles:
             self.tiles[tile.pos] = tile
 
     def Render(self, surf):
+        if self.update_cooldown.Update_Cooldown(self.game.delta_time):
+            self.Redraw()
+
+        # The finished picture is still copied to the screen every frame
+        padding = 5
+        pos_x = self.game.screen_width // self.game.render_scale - padding - self.size
+        surf.blit(self.minimap_display, (pos_x, padding))
+
+    def Redraw(self):
         # Clear with a transparent background
-        self.minimap_display.fill((0, 0, 0, 0)) 
-        
+        self.minimap_display.fill((0, 0, 0, 0))
+
         # Draw the dark circular background for the map
         center = (self.radius, self.radius)
-
         self.Render_Circle(center)
-
 
         # Render tiles and player
         p_tile_x = self.game.player.pos[0] / self.tilemap.tile_size
         p_tile_y = self.game.player.pos[1] / self.tilemap.tile_size
         self.Render_Tiles(p_tile_x, p_tile_y, center[0], center[1])
         pygame.draw.circle(self.minimap_display, (50, 255, 50), center, 3)
-
-        
-        # blit to screen
-        padding = 5
-        pos_x = self.game.screen_width // self.game.render_scale - padding - self.size
-        pos_y = padding
-        surf.blit(self.minimap_display, (pos_x, pos_y))
 
     def Render_Circle(self, center):
         pygame.draw.circle(self.minimap_display, (20, 20, 20, 180), center, self.radius)

@@ -177,7 +177,7 @@ class Rune(Item):
             return
         inversed_animation_size = (20 - self.animation_size) / 10 + 1
         
-        self.game.symbols.Render_Symbol(surf, self.effect,  (self.player.pos[0] - offset[0] + 8 - inversed_animation_size, self.player.pos[1] - offset[1] - inversed_animation_size), inversed_animation_size)
+        self.game.symbols.Render_Symbol_By_Key(surf, self.effect,  (self.player.pos[0] - offset[0] + 8 - inversed_animation_size, self.player.pos[1] - offset[1] - inversed_animation_size), inversed_animation_size)
 
     def Calculate_Value(self):
         return math.ceil(self.value * self.power)
