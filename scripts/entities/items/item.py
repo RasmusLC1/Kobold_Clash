@@ -17,7 +17,6 @@ class Item(PhysicsEntity):
 
         self.picked_up = False
         self.clicked = False
-        self.move_inventory_slot = False
         self.inventory_type = None
         self.inventory_index = None
         self.floor_size = size

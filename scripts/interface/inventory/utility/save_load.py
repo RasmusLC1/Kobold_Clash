@@ -2,14 +2,13 @@ class Save_Load():
 
     # Returns the saved items by slot index, and which weapon slot is active
     @staticmethod
-    def Save_Inventory_Data(inventory, weapon_inventory):
-        saved_data = {}
+    def Save_Inventory_Data(inventory, active_index):
+        saved_data = {'active_inventory': active_index}
         for inventory_slot in inventory:
             if not inventory_slot.item:
                 continue
             inventory_slot.item.Save_Data()
             saved_data[inventory_slot.index] = inventory_slot.item.saved_data
-            saved_data['active_inventory'] = weapon_inventory.active_inventory_slot.index
 
         return saved_data
 

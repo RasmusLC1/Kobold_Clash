@@ -5,7 +5,7 @@ class Moving_Items_Rules():
         if source is target or not source.item:
             return False
         
-        if not target.Accept(source.items):
+        if not target.Accept(source.item):
             return False
         
         if target.item and not source.Accept(target.item):

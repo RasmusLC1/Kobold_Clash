@@ -232,7 +232,7 @@ def test_calculate_view_direction_normalization(player):
 def test_check_if_dead_triggers_game_over_state(player, mock_game):
     """Ensures drop to zero health fires engine game over states when revives are exhausted."""
     player.health = 0
-    mock_game.inventory.item_inventory.Revive.return_value = False
+    mock_game.inventory.Revive.return_value = False
 
     is_dead = player.Check_If_Dead()
     assert is_dead is True
@@ -243,7 +243,7 @@ def test_check_if_dead_triggers_game_over_state(player, mock_game):
 def test_check_if_dead_prevented_by_inventory_revive(player, mock_game):
     """Confirms active inventory items intercept character death events completely."""
     player.health = 0
-    mock_game.inventory.item_inventory.Revive.return_value = True
+    mock_game.inventory.Revive.return_value = True
 
     is_dead = player.Check_If_Dead()
     assert is_dead is False

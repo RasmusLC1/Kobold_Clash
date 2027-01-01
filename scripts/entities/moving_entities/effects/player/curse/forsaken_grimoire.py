@@ -18,7 +18,7 @@ class Forsaken_Grimoire(Effect):
         self.entity.Update_Rune_Power(self.effect_strength) 
 
         if self.update_trigged:
-            self.entity.game.inventory.rune_inventory.Set_Descriptions()
+            self.entity.game.inventory.Set_Rune_Descriptions()
 
 
         return True

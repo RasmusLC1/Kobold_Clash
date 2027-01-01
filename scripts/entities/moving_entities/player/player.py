@@ -177,7 +177,7 @@ class Player(Moving_Entity):
 
     # Interface function to call the actual inventory function
     def Pay_Gold(self, amount):
-        return self.game.inventory.item_inventory.Pay_Gold(amount)
+        return self.game.inventory.Pay_Gold(amount)
 
     # Set luck, called by luck effect, minimum value of 1
     def Update_Luck(self, amount):
@@ -189,7 +189,7 @@ class Player(Moving_Entity):
     def Check_If_Dead(self):
         # Check if the player can be revived
         if self.health <= 0:
-            if self.game.inventory.item_inventory.Revive():
+            if self.game.inventory.Revive():
                 return False
         if not super().Check_If_Dead():
             return False

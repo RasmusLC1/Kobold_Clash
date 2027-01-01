@@ -29,7 +29,7 @@ class Inventory_Item(Loot):
         if self.game.decoration_handler.Check_Item_Collision(self):
             return None
         
-        inventory_loot = self.game.inventory.item_inventory.Find_Loot()
+        inventory_loot = self.game.inventory.Find_Loot()
 
         return inventory_loot
     

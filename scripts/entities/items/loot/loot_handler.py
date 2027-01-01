@@ -97,7 +97,7 @@ class Loot_Handler():
     # Adjust the weights based on events to control the inventory state closer
     def Adjust_Weights(self):
         weights = self.loot_types_weights.copy()
-        items_in_inventory = self.game.inventory.item_inventory.Find_Loot()
+        items_in_inventory = self.game.inventory.Find_Loot()
         
         key_amount = 0 
         revive_amount = 0 

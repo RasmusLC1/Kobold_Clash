@@ -383,3 +383,22 @@ def test_items_return_to_their_slots_after_loading(game, tmp_path):
     assert {0, 7, 13} <= saved.keys()
 
     assert inventory_contents(save_and_load(game, tmp_path)) == saved
+
+
+def test_active_weapon_is_kept_after_loading_and_on_the_next_level(game, tmp_path):
+    def active(game):
+        weapon = game.player.weapon_handler.active_weapon
+        return game.inventory.equipment.active_slot.index, weapon and weapon.type, weapon and weapon.entity is game.player
+
+    game.inventory.inventory[13].Add_Item(game.item_handler.Spawn_Weapon(game.player.pos, keys.sword))
+    game.inventory.Increment_Weapon_Inventory()
+    play(game, 2)
+    assert active(game) == (13, keys.sword, True)
+
+    loaded = save_and_load(game, tmp_path)
+    play(loaded, 2)
+    assert active(loaded) == (13, keys.sword, True)
+
+    loaded.state_machine.New_Level()
+    play(loaded, 2)
+    assert active(loaded) == (13, keys.sword, True)

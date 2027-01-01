@@ -11,7 +11,7 @@ class Recipe_Scroll(Inventory_Item):
         self.description =  'Improves\nefficiency\nof potions'
 
     def Check_Loot_In_Inventory(self):
-        inventory_loot = self.game.inventory.item_inventory.Find_Loot()
+        inventory_loot = self.game.inventory.Find_Loot()
 
         for item in inventory_loot:
             if item.sub_category != keys.loot:
