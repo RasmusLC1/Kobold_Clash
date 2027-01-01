@@ -17,4 +17,7 @@ class Input_Update():
                 
                 if event.type == pygame.VIDEORESIZE:
 
-                    self.game.camera_update.Enable_Full_Screen(event)
+                    self.game.window.Update_Size()
+
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_F11:
+                    self.game.window.Toggle_Fullscreen()

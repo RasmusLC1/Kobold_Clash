@@ -35,7 +35,7 @@ class Mouse_Handler:
 
             if key_press.button == 1:  # Check for left click (button 1)
                 self.left_click = True
-                self.Set_Click_Pos((key_press.pos[0] / self.game.render_scale, key_press.pos[1] / self.game.render_scale))
+                self.Set_Click_Pos(self.game.window.To_Display(key_press.pos))
                 if self.time_since_last_click:
                     self.double_click = 20
                 self.time_since_last_click = 20
@@ -91,20 +91,20 @@ class Mouse_Handler:
         
     # Update the mouse position when left clicking
     def Mpos_Update(self, offset = (0,0)):
-        mouse_pos = pygame.mouse.get_pos()
-        mpos_x = mouse_pos[0] / self.game.render_scale + offset[0]
-        mpos_y = mouse_pos[1] / self.game.render_scale + offset[1]
+        mouse_pos = self.game.window.To_Display(pygame.mouse.get_pos())
+        mpos_x = mouse_pos[0] + offset[0]
+        mpos_y = mouse_pos[1] + offset[1]
         self.mpos = (mpos_x, mpos_y)
         self.mpos_not_offset = mouse_pos
 
     def Player_Mouse_Update(self):
-        mouse_pos = pygame.mouse.get_pos()
-        self.player_mouse = (mouse_pos[0] / self.game.render_scale + self.game.render_scroll[0], mouse_pos[1] / self.game.render_scale + self.game.render_scroll[1])
+        mouse_pos = self.game.window.To_Display(pygame.mouse.get_pos())
+        self.player_mouse = (mouse_pos[0] + self.game.render_scroll[0], mouse_pos[1] + self.game.render_scroll[1])
 
 
     def Menu_Mouse_Update(self):
-        mouse_pos = pygame.mouse.get_pos()
-        self.menu_mouse = (mouse_pos[0] / self.game.render_scale, mouse_pos[1] / self.game.render_scale)
+        mouse_pos = self.game.window.To_Display(pygame.mouse.get_pos())
+        self.menu_mouse = (mouse_pos[0], mouse_pos[1])
 
 
     def Set_Click_Pos(self, pos):

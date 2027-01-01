@@ -14,8 +14,7 @@ class Game:
         self.clock = pygame.time.Clock()
 
     def Update_Display(self):
-        pygame.transform.scale(self.display, self.screen.get_size(), self.screen)
-        pygame.display.update()
+        self.window.Render()
         
 
     def run(self):  

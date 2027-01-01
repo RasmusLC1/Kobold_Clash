@@ -33,7 +33,6 @@ class Loading_Menu(Menu):
         # loading_bar = self.game.assets['loading_bar'][self.load_state]
 
         surf.blit(loading_bar, (10,  self.size_y - self.size_y // 4))
-        self.game.screen.blit(pygame.transform.scale(self.game.display, self.game.screen.get_size()), (0,0))
         self.game.Update_Display()
 
         

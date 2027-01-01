@@ -23,6 +23,7 @@ from scripts.interface.ui.ui_handler import UI_Handler
 
 
 import pygame
+from scripts.game.window import Window
 
 class Game_Initialiser():
     def __init__(self, game) -> None:
@@ -33,8 +34,8 @@ class Game_Initialiser():
         
         self.game.screen_width = 1500
         self.game.screen_height = 1000
-        self.game.screen = pygame.display.set_mode((self.game.screen_width, self.game.screen_height), pygame.RESIZABLE)
         self.game.display = pygame.Surface((self.game.screen_width/self.game.render_scale, self.game.screen_height/self.game.render_scale))
+        self.game.window = Window(self.game)
         self.game.render_scroll = (0,0)
         
 
