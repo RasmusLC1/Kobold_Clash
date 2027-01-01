@@ -1,7 +1,5 @@
 import pygame
 
-WINDOW_SIZE = (1500, 1000)
-
 class Window():
     def __init__(self, game) -> None:
         self.game = game
@@ -12,7 +10,7 @@ class Window():
         if self.fullscreen:
             pygame.display.set_mode(pygame.display.get_desktop_sizes()[0], pygame.FULLSCREEN)
         else:
-            pygame.display.set_mode(WINDOW_SIZE, pygame.RESIZABLE)
+            pygame.display.set_mode((self.game.screen_width, self.game.screen_height), pygame.RESIZABLE)
         self.Update_Size()
 
     def Toggle_Fullscreen(self):
@@ -30,10 +28,12 @@ class Window():
         self.offset = ((window_w - size[0]) // 2, (window_h - size[1]) // 2)
 
         self.game.screen.fill((0, 0, 0))
-        self.view = self.game.screen.subsurface((self.offset, size))
+        # Own surface, a subsurface of the screen can crash when pygame recreates the window
+        self.view = pygame.Surface(size)
 
     def Render(self):
         pygame.transform.scale(self.game.display, self.view.get_size(), self.view)
+        self.game.screen.blit(self.view, self.offset)
         pygame.display.update()
 
     # Window position -> position on the game's display

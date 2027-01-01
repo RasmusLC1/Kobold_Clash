@@ -3,6 +3,7 @@
 import random
 from collections import Counter
 
+import pygame
 import pytest
 
 from main import Game
@@ -285,3 +286,36 @@ def test_failed_floor_tiles_do_not_stop_a_single_decoration(game):
     picker.floor_tile_validator.Verify_Tile = only_the_tenth_tile_fits
 
     assert picker.Select_Floor_Tiles(1) == [tries[9]]
+
+
+def click(game, monkeypatch, button):
+    window = game.window
+    center = button.rect().center
+    pos = [center[i] * window.scale + window.offset[i] for i in (0, 1)]
+    monkeypatch.setattr(pygame.mouse, "get_pos", lambda: pos)
+    pygame.event.clear()
+    pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=pos))
+    game.input_update.Input_Handler()
+    game.state_machine.Game_State(FRAME)
+    pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONUP, button=1, pos=pos))
+    game.input_update.Input_Handler()
+
+
+def test_portal_shrine_can_be_unlocked_and_entered(game, monkeypatch):
+    menu = game.menu_handler.portal_shrine_menu
+    shrine = next(d for d in game.decoration_handler.decorations if d.type == keys.portal_shrine)
+    souls = game.player.Get_Total_Available_Souls()
+
+    shrine.Open()
+    game.state_machine.Game_State(FRAME)
+    cost = menu.unlock_portal_button.unlock_cost
+    click(game, monkeypatch, menu.unlock_portal_button)
+    assert shrine.is_open
+    assert game.player.Get_Total_Available_Souls() == souls - cost
+
+    shrine.Open()
+    game.state_machine.Game_State(FRAME)
+    click(game, monkeypatch, menu.enter_portal_button)
+    game.state_machine.Game_State(FRAME)
+    assert game.level == 2
+    play(game, 5)

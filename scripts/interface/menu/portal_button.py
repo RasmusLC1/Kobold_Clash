@@ -46,6 +46,6 @@ class Portal_Button(Button):
         super().Render(surf)
         if self.effect == 'enter':
             return
-        self.game.symbols.Render_Symbol(surf, 'soul',  (round(self.pos[0] + self.size[0] - 40), self.pos[1] + self.size[1] // 2 - 8))
+        self.game.symbols.Render_Symbol_By_Key(surf, keys.souls, (round(self.pos[0] + self.size[0] - 40), self.pos[1] + self.size[1] // 2 - 8))
 
 

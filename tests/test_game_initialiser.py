@@ -18,7 +18,7 @@ def test_game_initialiser_attaches_engine_components():
     
     # Assert that all your core engines were successfully bound to the game instance
     assert game.render_scale == 2
-    assert game.screen_width == 1500
+    assert game.screen_width == 1706
     assert game.mouse is not None
     assert game.ray_caster is not None
     assert game.tilemap is not None

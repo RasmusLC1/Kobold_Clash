@@ -32,8 +32,9 @@ class Game_Initialiser():
     def Initialise_Game(self):
         self.game.render_scale = 2
         
-        self.game.screen_width = 1500
-        self.game.screen_height = 1000
+        # Divided by render_scale this is an 853x480 (16:9) display, scaled to fit by Window
+        self.game.screen_width = 1706
+        self.game.screen_height = 960
         self.game.display = pygame.Surface((self.game.screen_width/self.game.render_scale, self.game.screen_height/self.game.render_scale))
         self.game.window = Window(self.game)
         self.game.render_scroll = (0,0)

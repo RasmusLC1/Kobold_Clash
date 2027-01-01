@@ -22,10 +22,10 @@ def mock_game():
     Perfect for unit testing isolated components.
     """
     game = MagicMock()
-    game.screen_width = 1500
-    game.screen_height = 1000
+    game.screen_width = 1706
+    game.screen_height = 960
     game.render_scale = 2
-    game.display = pygame.Surface((750, 500))
+    game.display = pygame.Surface((853, 480))
     game.scroll = [0, 0]
     game.render_scroll = (0, 0)
     game.assets = {'background': pygame.Surface((10, 10))}
