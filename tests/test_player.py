@@ -143,12 +143,12 @@ def test_player_save_and_load_data_integrity(player):
     player.saved_data = {}
     player.souls = 750
     player.max_speed = 350
-    player.last_shrine_visited = "shrine_alpha"
+    player.last_shrine_visited = (64, 96)
 
     player.Save_Data()
     assert player.saved_data[keys.souls] == 750
     assert player.saved_data['max_speed'] == 350
-    assert player.saved_data['last_shrine_visited'] == "shrine_alpha"
+    assert player.saved_data['last_shrine_visited'] == (64, 96)
 
     # Fully populated payload using the strict global `keys` enumeration layout
     load_payload = {
@@ -164,7 +164,7 @@ def test_player_save_and_load_data_integrity(player):
         'max_health': 100,
         keys.strength: 10,
         'max_speed': 400,
-        'last_shrine_visited': 'shrine_beta',
+        'last_shrine_visited': (128, 32),
         'agility': 5,
         'intelligence': 5,
         'stamina': 100,
@@ -176,7 +176,7 @@ def test_player_save_and_load_data_integrity(player):
     player.Load_Data(load_payload)
     assert player.souls == 1200
     assert player.max_speed == 400
-    assert player.last_shrine_visited == 'shrine_beta'
+    assert player.last_shrine_visited == (128, 32)
 
 def test_increase_souls_with_arcane_hunger_modifier(player):
     """Checks that currency collection compounds cleanly when under modifier effects."""

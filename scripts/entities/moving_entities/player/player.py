@@ -30,7 +30,7 @@ class Player(Moving_Entity):
         self.light_source = self.game.light_handler.Add_Light(self.pos, self.default_light_level, self.tile)
         self.game.light_handler.Initialise_Light_Level(self.tile)
         self.player_particle_cooldown = 0
-        self.last_shrine_visited = None # used for teleporting and other shrine logic
+        self.last_shrine_visited = None # Position of the shrine, used for teleporting
         self.luck = 10 # player luck, can be upgraded from 0 -> 10
         self.rune_power = 0
         self.arcane_conduit = 0
@@ -203,7 +203,7 @@ class Player(Moving_Entity):
         self.movement_handler.Dash(render_scroll)
 
     def Set_Last_Shrine(self, shrine):
-        self.last_shrine_visited = shrine
+        self.last_shrine_visited = tuple(shrine.pos) # The shrine itself can't be saved
 
     def Set_Attack_Speed(self, attack_time):
         self.animation_handler.Set_Attack_Speed(attack_time)

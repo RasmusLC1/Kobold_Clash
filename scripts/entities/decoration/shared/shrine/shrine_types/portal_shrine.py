@@ -16,8 +16,8 @@ class Portal_Shrine(Menu_Shrine):
         self.available_rune = None
 
     def Open(self):
+        self.game.menu_handler.portal_shrine_menu.Initialise_Shrine(self)
         if not self.is_open:
-            self.game.menu_handler.portal_shrine_menu.Initialise_Shrine(self)
             self.game.clatter.Generate_Clatter(self.pos, 400)
         self.Activate_Shrine()
         self.game.state_machine.Set_State('portal_shrine_menu')

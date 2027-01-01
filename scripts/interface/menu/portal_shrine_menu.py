@@ -25,8 +25,7 @@ class Portal_Shrine_Menu(Menu):
             # If not purchased simply return
             if self.unlock_portal_button.Update():
                 self.shrine.Activate()
-                self.enter_portal_button = Portal_Button(self.game, (self.width - self.button_size_x // 2, self.button_size_y * 2.5), (self.button_size_x, self.button_size_y), 'enter', 'Enter Portal')
-                self.unlock_portal_button = None
+                self.Show_Enter_Button()
                 return
             
             
@@ -36,8 +35,15 @@ class Portal_Shrine_Menu(Menu):
 
     def Initialise_Shrine(self, shrine):
         self.shrine = shrine
+        if shrine.is_open:
+            self.Show_Enter_Button()
+            return
         self.enter_portal_button = None
         self.unlock_portal_button = Portal_Button(self.game, (self.width - self.button_size_x // 2, self.button_size_y * 2.5), (self.button_size_x, self.button_size_y), 'unlock', 'Unlock Portal')
+
+    def Show_Enter_Button(self):
+        self.unlock_portal_button = None
+        self.enter_portal_button = Portal_Button(self.game, (self.width - self.button_size_x // 2, self.button_size_y * 2.5), (self.button_size_x, self.button_size_y), 'enter', 'Enter Portal')
 
     def Check_Keyboard_Input(self):
          if self.game.keyboard_handler.is_key_pressed(pygame.K_ESCAPE):

@@ -33,7 +33,7 @@ class Recall_Scroll(Utility_Loot):
         player = self.game.player
         if not player.last_shrine_visited:
             return False
-        player.Set_Position(player.last_shrine_visited.pos.copy())
+        player.Set_Position(player.last_shrine_visited)
         self.Reset_Scroll()
         self.game.sound_handler.Play_Sound(self.type, 1)
         return True

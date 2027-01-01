@@ -319,3 +319,50 @@ def test_portal_shrine_can_be_unlocked_and_entered(game, monkeypatch):
     game.state_machine.Game_State(FRAME)
     assert game.level == 2
     play(game, 5)
+
+
+def find_shrine(game, type):
+    return next(d for d in game.decoration_handler.decorations if d.type == type)
+
+
+def save_and_load(game, save_folder):
+    game.save_load_manager.Save_Data_Structure()
+    assert list(save_folder.iterdir()), "The game was not saved"
+    loaded = start_game(save_folder)
+    loaded.state_machine.Game_Load()
+    return loaded
+
+
+@pytest.mark.parametrize("type", [keys.portal_shrine, keys.hunter_shrine])
+def test_used_shrine_is_saved_for_the_recall_scroll(game, tmp_path, type):
+    shrine = find_shrine(game, type)
+    shrine.Open()
+
+    loaded = save_and_load(game, tmp_path)
+    scroll = loaded.item_handler.Spawn_Item_By_Type(keys.utility, loaded.player.pos, type=keys.recall_scroll)
+    assert scroll.Teleport_To_Shrine()
+    assert loaded.player.pos == shrine.pos
+
+
+def test_unlocked_portal_can_be_entered_after_loading(game, tmp_path):
+    shrine = find_shrine(game, keys.portal_shrine)
+    shrine.Open()
+    shrine.Activate()
+
+    loaded = save_and_load(game, tmp_path)
+    menu = loaded.menu_handler.portal_shrine_menu
+    shrine = next(d for d in loaded.decoration_handler.decorations if d.type == keys.portal_shrine and d.is_open)
+    shrine.Open()
+    assert menu.enter_portal_button and not menu.unlock_portal_button
+
+
+def test_portal_menu_shows_the_portal_that_was_opened(game):
+    menu = game.menu_handler.portal_shrine_menu
+    unlocked, locked = [d for d in game.decoration_handler.decorations if d.type == keys.portal_shrine][:2]
+    unlocked.Open()
+    unlocked.Activate()
+
+    locked.Open()
+    assert menu.unlock_portal_button and not menu.enter_portal_button
+    unlocked.Open()
+    assert menu.enter_portal_button and not menu.unlock_portal_button
