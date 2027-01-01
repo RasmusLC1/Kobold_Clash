@@ -2,6 +2,7 @@ from scripts.interface.inventory.keyboard_inventory import Keyboard_Inventory
 from scripts.interface.inventory.weapon_inventory.weapon_inventory import Weapon_Inventory
 from scripts.interface.inventory.rune_inventory.rune_inventory import Rune_Inventory
 from scripts.interface.inventory.item_inventory.item_inventory import Item_Inventory
+from .utility.save_load import Save_Load
 from scripts.engine.keys.keys import keys
 
 
@@ -23,45 +24,11 @@ class Inventory_Handler():
     
 
     def Save_Inventory_Data(self):
-        self.saved_data.clear()
+        self.saved_data = Save_Load.Save_Inventory_Data(self.inventory, self.weapon_inventory)
 
-        for inventory_slot in self.inventory:
-            if not inventory_slot.item:
-                continue
-            inventory_slot.item.Save_Data()
-            self.saved_data[inventory_slot.index] = inventory_slot.item.saved_data
-            self.saved_data['active_inventory'] = self.weapon_inventory.active_inventory_slot.index
-
-
-    # Loads inventory data and updates inventory_dic
     def Load_Data(self, data):
         self.saved_data = data  # Store loaded data
-
-        for inventory_index, item_data in data.items():
-            if not item_data:
-                continue
-            
-            # Get the active_inventory_slot
-            if isinstance(item_data, int):
-                continue
-            if "inventory_index" not in item_data:
-                continue
-            # Find correct slot
-            inventory_slot = next((slot for slot in self.inventory if slot.index == item_data["inventory_index"]), None)
-            if not inventory_slot:
-                continue
-            item = self.game.item_handler.Load_Item_From_Data(item_data)
-            if not item:
-                continue
-            
-
-            item.Remove_Tile()
-            if not inventory_slot.Add_Item(item):
-                print("FAILED TO LOAD ITEM: ", item.type, inventory_slot)
-            
-            # self.weapon_inventory.Set_Active_Inventory_Slot()
-
-        # self.weapon_inventory.Set_Active_Inventory_Slot(self.inventory[0])
+        Save_Load.Load_Data(self.inventory, self.game.item_handler, data)
 
     # General Update function
     def Update(self, delta_time, offset=(0, 0)):
@@ -288,6 +255,12 @@ class Inventory_Handler():
 
         self.clicked_inventory_slot.item = None
         self.Set_Clicked_Inventory_Slot()
+
+    
+
+
+    
+
 
 
     def Move_Item_To_New_Slot(self, offset):

@@ -366,3 +366,20 @@ def test_portal_menu_shows_the_portal_that_was_opened(game):
     assert menu.unlock_portal_button and not menu.enter_portal_button
     unlocked.Open()
     assert menu.enter_portal_button and not menu.unlock_portal_button
+
+
+def inventory_contents(game):
+    return {slot.index: (slot.item.type, slot.item.amount) for slot in game.inventory.inventory if slot.item}
+
+
+def test_items_return_to_their_slots_after_loading(game, tmp_path):
+    slots = game.inventory.inventory
+    pos = game.player.pos
+    bell = game.item_handler.Spawn_Item_By_Type(keys.utility, pos, type=keys.echo_bell)
+    scroll = game.item_handler.Spawn_Item_By_Type(keys.utility, pos, type=keys.recall_scroll)
+    sword = game.item_handler.Spawn_Weapon(pos, keys.sword)
+    assert slots[0].Add_Item(bell) and slots[7].Add_Item(scroll) and slots[13].Add_Item(sword)
+    saved = inventory_contents(game)
+    assert {0, 7, 13} <= saved.keys()
+
+    assert inventory_contents(save_and_load(game, tmp_path)) == saved

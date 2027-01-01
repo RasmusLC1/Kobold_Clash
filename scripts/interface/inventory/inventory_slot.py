@@ -1,5 +1,6 @@
 import pygame
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.rect_handler import Rect_Handler
 
 class Inventory_Slot():
     def __init__(self, game, pos, type, size, item, index, key = None):
@@ -18,6 +19,7 @@ class Inventory_Slot():
         self.activate_counter = 0
         self.border_color = (0, 0, 0)
         self.white_list_items = []
+        self.rect_handler = Rect_Handler(self.size[0], self.size[1])
  
     def Update_Pos(self, pos):
         self.pos = pos
@@ -118,8 +120,11 @@ class Inventory_Slot():
     def Add_Background(self, background):
         self.background = background
 
+    def Accept(self, item):
+        return item.sub_category in self.white_list_items
+
     def rect(self):
-        return pygame.Rect(self.pos[0], self.pos[1], self.size[0], self.size[1])
+        return self.rect_handler.rect(self.pos)
 
     def Render(self, surf):
 
