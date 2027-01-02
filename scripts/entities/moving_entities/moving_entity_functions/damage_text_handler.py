@@ -26,7 +26,6 @@ class Damage_Text_Handler():
 
     # Append extra damage_text to the pool in case it runs out
     def Create_Extra_Damage_Text(self):
-
         damage_text = Damage_Text()
         self.damage_text_pool.append(damage_text)
         return damage_text
@@ -56,11 +55,21 @@ class Damage_Text_Handler():
         
         return damage_text
 
+    def _Calculate_Pos(self, damage_text, offset):
+        scroll_up_effect = damage_text.offset - damage_text.cooldown * 10
+        pos = (damage_text.pos[0] - offset[0], damage_text.pos[1] - scroll_up_effect - offset[1])
+        return pos
+
     def Render(self, surf, offset):
         for damage_text in self.active_damage_texts:
             if not damage_text.text:
                 self.active_damage_texts.remove(damage_text)
                 continue
-            scroll_up_effect = damage_text.offset - damage_text.cooldown * 10
-            self.game.default_font.Render_Word(surf, damage_text.text, (damage_text.pos[0] - offset[0], damage_text.pos[1] - scroll_up_effect - offset[1]), damage_text.font_style)
+
+            pos = self._Calculate_Pos(damage_text, offset)
+            # The name of a symbol is drawn as the symbol
+            if self.game.symbols.exists(damage_text.text):
+                self.game.symbols.Render_Symbol_By_Key(surf, damage_text.text, pos)
+            else:
+                self.game.default_font.Render_Word(surf, damage_text.text, pos, damage_text.font_style)
             

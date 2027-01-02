@@ -279,6 +279,18 @@ def test_unfinished_weapons_and_arrows_go_to_the_bag(game, type):
     assert contents(game) == {BAG: weapon}
 
 
+def test_full_bag_symbol_is_drawn_above_the_player(game, monkeypatch):
+    symbol = game.symbols.get(keys.inventory_full)
+    assert symbol.image.get_bounding_rect().width > 0  # The symbol is in the sheet the game loads
+    drawn = []
+    monkeypatch.setattr(symbol, "render", lambda surf, pos, scale: drawn.append(pos))
+    game.inventory.Show_Full_Message()
+    play(game, 5)
+    assert drawn
+    player = [game.player.rect().centerx - game.render_scroll[0], game.player.rect().top - game.render_scroll[1]]
+    assert abs(drawn[0][0] + 8 - player[0]) < 25 and 0 < player[1] - drawn[0][1] < 50
+
+
 def test_full_bag_refuses_items_and_tells_the_player_once(game, monkeypatch):
     for index in range(9):
         slot(game, index).Add_Item(sword(game))
@@ -289,7 +301,7 @@ def test_full_bag_refuses_items_and_tells_the_player_once(game, monkeypatch):
         assert not item.Pick_Up()
         game.inventory.Update(FRAME)
     assert item not in contents(game).values()
-    assert texts == ["Inventory full"]
+    assert texts == [keys.inventory_full]
 
     assert sword(game).Pick_Up()  # There is still room in the weapon slots
 

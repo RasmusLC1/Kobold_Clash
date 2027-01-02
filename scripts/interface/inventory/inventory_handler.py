@@ -100,7 +100,7 @@ class Inventory_Handler():
             return
         self.full_message_cooldown = FULL_MESSAGE_COOLDOWN
         pos = self.game.player.rect().midtop
-        self.game.text_box_handler.Spawn_Damage_Text((pos[0] - 100, pos[1]), None, 'Inventory full')
+        self.game.text_box_handler.Spawn_Damage_Text((pos[0] - 8, pos[1]), None, keys.inventory_full)
 
     def Remove_Item(self, item):
         inventory_slot = self.Find_Item_Slot(item)

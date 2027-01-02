@@ -79,7 +79,6 @@ class Enemy():
 
     run_away = "run_away"
 
-
 # Abilities
     rage = "rage"
 
