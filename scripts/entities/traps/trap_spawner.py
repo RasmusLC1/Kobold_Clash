@@ -53,6 +53,8 @@ class Trap_Spawner():
 
         if data:
             trap.Load_Data(data)
+        else:
+            trap.On_Placed()
 
         self.traps.append(trap)
         return True

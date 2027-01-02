@@ -144,7 +144,7 @@ class Weapon_Handler():
         else:
             mult = 0.2  # Very low chance when lots of arrows
             
-        weapon_rates[keys.arrow] = int(base_rate * mult)
+        weapon_rates[Arrow] = int(base_rate * mult)
 
         return weapon_rates
     

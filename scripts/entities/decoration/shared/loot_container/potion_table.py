@@ -17,15 +17,8 @@ class Potion_Table(Loot_Container):
                              }
 
     def Drop_Loot(self):
-        loot_types = list(self.loot_weights.keys())
         for i in range(3):
-            weight_values = [self.loot_weights[loot_type] for loot_type in loot_types]
-            loot_type = random.choices(loot_types, weight_values, k=1)[0]
-            pos = self.Get_Pos()
-            if loot_type == keys.potion:
-                self.Spawn_Loot(loot_type, pos)
-            else:
-                self.game.item_handler.Spawn_Item_By_Type(keys.passive, pos, keys.recipe_scroll)
+            super().Drop_Loot()
 
     def Get_Pos(self):
         rand_pos_x = self.pos[0] + random.randint(-100, 100)/5

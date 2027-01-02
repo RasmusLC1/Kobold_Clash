@@ -358,6 +358,9 @@ class Weapon(Item):
         player_action = self.entity.Get_Animation()
         if 'roll'  not in player_action and 'backstep' not in player_action:
             self.sub_type = self.type + '_' + self.entity.animation_handler.action
+            # Weapons without a sheet for this action keep using their idle sheet
+            if self.sub_type not in self.game.assets:
+                self.sub_type = self.type + '_' + keys.idle
         
         self.Set_Sprite()
 
@@ -381,11 +384,14 @@ class Weapon(Item):
 
         return image_rect
     
+    # Follows the frames of the player. The limit is the amount of frames in the
+    # current sheet, since idle, running and attack sheets have different lengths
     def Set_Animation(self, animation_num):
-        if animation_num > self.max_animation:
+        self.Set_Equipped_Sprite()
+        if animation_num >= len(self.animation_handler.sprite):
             return
         self.animation = animation_num
-        self.Set_Equipped_Sprite()
+        self.Set_Entity_Image()
 
     # Render the weapon in player's hand 
     def Render_Equipped(self, surf, offset=(0, 0)):

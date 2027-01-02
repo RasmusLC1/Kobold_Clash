@@ -208,7 +208,7 @@ class TestTombPressurePlate:
         mock_game.decoration_handler.Decoration_Spawner.return_value = mock_tomb
 
         plate = Tomb_Pressure_Plate(mock_game, (320, 320))
-        plate.linked_tombs = []
+        plate.linked_tomb_IDs = []
         
         player = mock_entity(entity_type=keys.player)
         plate.Apply_Entity_Effect(player)

@@ -36,7 +36,8 @@ class Ranged_Weapon(Weapon):
 
     def Update_Attack_Animation(self):
         self.sub_type = self.type + '_attack'
-        self.animation = self.animation_handler.attack_animation
+        # The further the bow is drawn, the later the frame
+        self.animation = int(self.attack_animation_max * self.is_charging / self.max_charge_time)
         self.Set_Block_Direction()
         self.Set_Rotation()
         self.Set_Attack_Position()
@@ -93,7 +94,6 @@ class Ranged_Weapon(Weapon):
             self.is_charging = 0
             self.animation = 0
             self.attack_animation_counter = 0
-            self.animation_handler.Reset_Animation()
             self.arrow = None
 
     def Find_Arrow(self):

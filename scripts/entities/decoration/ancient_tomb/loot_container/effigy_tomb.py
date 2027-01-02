@@ -3,7 +3,7 @@ from scripts.engine.keys.keys import keys
 from scripts.entities.decoration.ancient_tomb.ancient_tomb_registry import Register_Decoration
 import random
 
-@Register_Decoration(keys.blood_shrine)
+@Register_Decoration(keys.effigy_tomb)
 class Effigy_Tomb(Loot_Container):
     def __init__(self, game, pos) -> None:
         self.enemies = {}

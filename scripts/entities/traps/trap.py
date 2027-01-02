@@ -26,6 +26,11 @@ class Trap(PhysicsEntity):
 
 
 
+    # Called when the trap is placed in a new level, but not when it is loaded from a save.
+    # Create other entities here instead of in __init__, since the save already contains them
+    def On_Placed(self):
+        pass
+
     def Save_Data(self):
         super().Save_Data()
         self.saved_data['Cooldown'] = self.cooldown

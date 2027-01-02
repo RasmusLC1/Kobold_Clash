@@ -29,9 +29,6 @@ FRAMES_TO_PLAY = 20
 
 # Content that does not work yet.
 KNOWN_BROKEN = {
-    "weapon bow": "has no bow_idle sprite, so it disappears when equipped",
-    "weapon hatchet": "has no hatchet_idle sprite, so it disappears when equipped",
-    "weapon scythe": "has no scythe_idle sprite, so it disappears when equipped",
     "weapon sceptre": "crashes when equipped, Sceptre.Update() has no offset",
     "weapon crossbow": "unfinished, cannot be created",
     # Traps
@@ -39,16 +36,9 @@ KNOWN_BROKEN = {
     "trap ice_env": "the trap spawner looks for shallow, medium and deep_ice_env",
     "trap arrow_trap": "leaves three extra arrows behind every time a save is loaded",
     # Decorations
-    "decoration potion_table": "crashes when opened, Spawn_Loot does not exist",
-    "decoration rune_shrine": "crashes when opened, game.rune_handler does not exist",
     "decoration boss_room": "needs a level, which the spawner does not give it",
-    "decoration blood_shrine": "the effigy tomb is registered as blood_shrine and replaces it",
     "decoration crystal_fountain": "has no sprite and no sound",
     "decoration harmonic_crystal": "has no sound",
-    "decoration plinth": "can hold the broken soul_reap_rune",
-    "decoration crystal_plinth": "can hold the broken soul_reap_rune",
-    "spawn brazier": "brazier.py is not in load_all, so the game does not know it",
-    "spawn effigy_tomb": "is registered as blood_shrine",
     # Enemies
     "enemy skeleton_warlock": "its staff has no sprite",
 }
@@ -324,6 +314,25 @@ def test_weapon(game, errors, type, charge):
     check(errors)
 
 
+@pytest.mark.parametrize("type", [case("weapon", type) for type in Weapon_Handler(None, None).weapon_map])
+def test_held_weapon_is_animated(game, errors, monkeypatch, type):
+    weapon = game.item_handler.Spawn_Weapon(tuple(game.player.pos), type)
+    slot = game.inventory.equipment.active_slot
+    slot.Add_Item(weapon)
+    game.item_handler.Remove_Item(weapon)
+
+    for walking in (False, True):
+        monkeypatch.setattr(game.keyboard_handler, "Check_If_Movement_Enabled", lambda: walking)
+        play(game, 5)
+        frames = set()
+        for _ in range(60):
+            play(game, 1)
+            frames.add(weapon.animation)
+        assert len(frames) > 1, "The weapon stands still"
+        assert slot.item is weapon, "The weapon disappeared"
+    check(errors)
+
+
 # ---- Effects ----
 
 @pytest.mark.parametrize("type", [case("effect", type) for type in loaded(EFFECT_REGISTRY)])
@@ -357,6 +366,23 @@ def test_trap(start, errors, dungeon, type):
         trap.Apply_Entity_Effect(entity)
     play(game, FRAMES_TO_PLAY)
     load(game, saved)
+    check(errors)
+
+
+def test_tomb_pressure_plate_keeps_its_tombs_when_loaded_from_the_menu(start, errors, tmp_path):
+    game = start(keys.ancient_tomb)
+    assert game.trap_handler.trap_spawner.Spawn_Traps(tuple(game.player.pos), keys.tomb_pressure_plate)
+    saved = save(game)
+    tombs = saved["decoration", keys.effigy_tomb]
+    assert tombs
+
+    game = create_game(tmp_path)
+    game.state_machine.Game_Load()
+    assert level_contents(game) == saved
+
+    enemies = len(game.enemy_handler.enemies)
+    game.trap_handler.traps[-1].Apply_Entity_Effect(game.player)
+    assert len(game.enemy_handler.enemies) == enemies + tombs, "An enemy should rise from every tomb"
     check(errors)
 
 

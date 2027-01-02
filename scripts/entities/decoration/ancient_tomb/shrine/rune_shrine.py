@@ -41,13 +41,10 @@ class Rune_Shrine(Menu_Shrine):
 
     # TODO: NEEDS REWORK
     def Select_Available_Rune(self):
-        rune_keys = list(self.game.rune_handler.runes.keys())
-        random_key = random.choice(rune_keys)
-        rune = self.game.rune_handler.runes[random_key]
-
-        if rune in self.game.rune_handler.active_runes:
-            self.Select_Available_Rune()
-            return
+        rune = self.game.item_handler.Spawn_Rune(pos = (999, 999), type = None, rarity_value = random.randint(50-80))
+        if not rune:
+            print("RUNE FAILED TO SPAWN")
+            return False
 
         self.available_rune = rune
         self.is_open = True
