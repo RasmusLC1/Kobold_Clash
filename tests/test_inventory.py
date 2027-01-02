@@ -182,6 +182,18 @@ def test_double_click_equips_and_unequips_a_weapon(game, monkeypatch, fps):
     assert contents(game) == {BAG: weapon}
 
 
+@pytest.mark.parametrize("index, key", list(enumerate("123456789zxc")))
+def test_shortcut_key_uses_the_item_in_its_slot(game, monkeypatch, index, key):
+    used = []
+    for i in range(12):
+        item = rune(game) if i >= RUNE else loot(game)
+        monkeypatch.setattr(item, "Activate", lambda i=i: used.append(i))
+        slot(game, i).Add_Item(item)
+    monkeypatch.setattr(game.keyboard_handler, "is_key_pressed", lambda k: k == pygame.key.key_code(key))
+    game.inventory.Update(FRAME)
+    assert used == [index]
+
+
 # ---- Equipping ----
 
 def test_weapon_is_held_only_while_it_is_in_the_active_slot(game, monkeypatch):
@@ -287,3 +299,34 @@ def test_gold_is_paid_from_several_stacks(game):
     assert not game.inventory.Pay_Gold(8)
     assert game.inventory.Pay_Gold(5)
     assert game.inventory.Check_Gold_In_Inventory() == 2
+
+
+# ---- Items that used to crash ----
+
+@pytest.mark.parametrize("category, type", [
+    (keys.utility, keys.echo_bell), (keys.bomb, keys.vampiric_bomb),
+    (keys.revive, keys.phoenix_feather), (keys.revive, keys.light_pendant),
+])
+def test_item_can_be_carried_and_used_next_to_the_player(game, monkeypatch, category, type):
+    item = game.item_handler.Spawn_Item_By_Type(category, game.player.pos, type=type)
+    assert item and item.Pick_Up()
+    click(game, monkeypatch, BAG)
+    center = game.player.rect().center
+    pos = [center[i] - game.render_scroll[i] for i in (0, 1)]
+    press(game, monkeypatch, pos)
+    play(game, 3)
+    release(game, monkeypatch, pos)
+    play(game, 90)
+    if category != keys.revive:
+        assert contents(game) == {}
+
+
+def test_phoenix_feather_revives_once(game):
+    health = game.player.health
+    feather = game.item_handler.Spawn_Item_By_Type(keys.revive, game.player.pos, type=keys.phoenix_feather)
+    assert feather.Pick_Up()
+    assert game.inventory.Revive()
+    assert game.player.health == feather.health_on_revive
+    assert contents(game) == {}
+    assert not game.inventory.Revive()
+    game.player.Set_Health(health)

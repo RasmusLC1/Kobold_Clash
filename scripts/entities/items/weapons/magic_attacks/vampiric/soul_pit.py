@@ -32,7 +32,7 @@ class Soul_Pit(Elemental_Explosion):
                 direction_vector.normalize_ip()
             # Move entities towards 
             entity.Set_Frame_movement((direction_vector[0] * 2, direction_vector[1] * 2))
-            entity.Tile_Map_Collision_Detection(self.game.tilemap)
+            entity.movement.Tile_Map_Collision_Detection(self.game.tilemap)
 
     def Update_Animation(self, delta_time, movement=(0, 0)):
         self.Pull_Enemies_In()

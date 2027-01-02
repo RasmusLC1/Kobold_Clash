@@ -1,5 +1,5 @@
 from scripts.entities.items.loot.loot import Loot
-from scripts.entities.items.loot.passive.ivnentory_item import Inventory_Item
+from scripts.entities.items.loot.passive.inventory_item import Inventory_Item
 from scripts.engine.keys.keys import keys
 
 class Recipe_Scroll(Inventory_Item):
