@@ -38,6 +38,7 @@ class Dungeon_Generator():
         self.Update_Load_Menu(1)
 
         self.game.tilemap.Clear_Tilemap() # Clears tiles and offgrid
+        self.offgrid_tiles = [] # Forget everything from the last map or failed attempt
         self.cellular_automata.Create_Map()
         self.Update_Load_Menu(2)
 

@@ -12,6 +12,7 @@ from scripts.entities.decoration.decoration_spawning.select_floor_tiles import S
 from scripts.entities.entity.entities import PhysicsEntity
 from scripts.entities.items.weapons.close_combat.sceptre import Sceptre
 from scripts.entities.items.weapons.close_combat.staff import Staff
+from scripts.level_generation.entities.spawn_enemy import Spawn_Enemy
 
 FRAME = 1 / 60
 TILE_SIZE = 32
@@ -402,3 +403,31 @@ def test_active_weapon_is_kept_after_loading_and_on_the_next_level(game, tmp_pat
     loaded.state_machine.New_Level()
     play(loaded, 2)
     assert active(loaded) == (13, keys.sword, True)
+
+
+def test_failed_load_returns_to_the_main_menu(game, tmp_path):
+    game.save_load_manager.save_folder = str(tmp_path)
+    player = game.player
+    game.state_machine.Set_State('load_game')
+    game.state_machine.Game_Load()
+    assert game.state_machine.game_state == 'main_menu'
+    assert game.player is player  # The current game is left alone
+
+
+def test_failed_map_leaves_nothing_behind_on_the_next_one(game, monkeypatch):
+    enemy_spawner = Spawn_Enemy.Enemy_Spawner
+    failed_map = []
+
+    def fail_once(map, tile_size, size_x, size_y, pathfinding, offgrid_tiles):
+        if not failed_map:
+            failed_map.extend(offgrid_tiles)
+            return False
+        return enemy_spawner(map, tile_size, size_x, size_y, pathfinding, offgrid_tiles)
+
+    monkeypatch.setattr(Spawn_Enemy, "Enemy_Spawner", fail_once)
+    generator = game.dungeon_generator
+    generator.Generate_Map(1)
+    assert failed_map
+    kept = {id(tile) for tile in generator.offgrid_tiles}
+    assert not any(id(tile) in kept for tile in failed_map)
+

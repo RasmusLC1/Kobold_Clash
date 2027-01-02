@@ -60,7 +60,9 @@ class State_Machine():
 
     def Game_Load(self):
 
-        self.game.level_loader.load_level_From_Save(self.game.level)
+        if not self.game.level_loader.load_level_From_Save(self.game.level):
+            self.Set_State('main_menu')
+            return
 
         self.Set_State('run_game')
 
