@@ -17,10 +17,10 @@ class Poison_Plume():
     def Update_Cooldown(self, delta_time):
         return self.plume_cooldown_handler.Update_Cooldown(delta_time)      
 
-    def Update_Clouds(self):
+    def Update_Clouds(self, delta_time):
         for cloud in self.poison_clouds:
             cloud.Update(False)
-            cloud.Update_Delete_Cooldown()
+            cloud.Update_Delete_Cooldown(delta_time)
             self.Remove_Cloud(cloud)
     
     def Remove_Cloud(self, cloud):

@@ -6,7 +6,8 @@ class Arcane_Hunger_Rune(Rune):
         super().__init__(game, keys.arcane_hunger_rune, pos, amount, rarity_value)
 
     def Update(self, delta_time):
-        if not self.game.player.effects.arcane_hunger.effect:
+        arcane_hunger = self.game.player.Get_Effect(keys.arcane_hunger)
+        if not arcane_hunger or not arcane_hunger.effect_strength:
             self.game.player.Set_Effect(self.effect, self.power)
         return super().Update(delta_time)        
 

@@ -10,8 +10,6 @@ class Water(Trap):
 
         self.Set_Slowdown_Amount()
 
-        
-
     def Apply_Entity_Effect(self, entity):
         entity.Set_Effect(keys.slow, self.slow_amount)
         entity.Set_Effect(keys.wet, 2)

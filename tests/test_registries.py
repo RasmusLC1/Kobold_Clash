@@ -29,14 +29,6 @@ FRAMES_TO_PLAY = 20
 
 # Content that does not work yet.
 KNOWN_BROKEN = {
-    # Items
-    "loot potion": "Potion_Handler has no loot_map, so potions never spawn",
-    "loot faded_hourglass": "sets animation_cooldown, which is now a read-only property",
-    "rune arcane_conduit_rune": "crashes when carried, effects have effect_strength instead of effect",
-    "rune arcane_hunger_rune": "crashes when carried, effects have effect_strength instead of effect",
-    "rune freeze_storm_rune": "crashes when used, Ice_Shooter.Shoot_Particles() takes no arguments",
-    "rune poison_plume_rune": "crashes when used, does not pass delta_time to Poison_Plume.Update()",
-    "rune soul_reap_rune": "does not pass the entity to Soul_Reap_Shooter, so it never spawns",
     "weapon bow": "has no bow_idle sprite, so it disappears when equipped",
     "weapon hatchet": "has no hatchet_idle sprite, so it disappears when equipped",
     "weapon scythe": "has no scythe_idle sprite, so it disappears when equipped",

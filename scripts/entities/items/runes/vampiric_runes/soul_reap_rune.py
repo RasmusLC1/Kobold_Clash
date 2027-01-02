@@ -6,7 +6,7 @@ class Soul_Reap_Rune(Projectile_Rune):
     def __init__(self, game, type, pos, amount, rarity_value):
         super().__init__(game, keys.soul_reap_rune, pos, amount, rarity_value)
         self.activate_cooldown_handler.max_value = 2
-        self.soul_reap_shooter = Soul_Reap_Shooter(game)
+        self.soul_reap_shooter = Soul_Reap_Shooter(game, self.game.player)
 
 
     def Generate_Projectile(self):

@@ -26,6 +26,22 @@ class Potion_Handler(Loot_Types_Handler):
             keys.luck: 2,
         }
 
+        self.loot_map = {
+            keys.healing :Potion, 
+            keys.regen :Potion, 
+            keys.increase_souls :Potion, 
+            keys.speed :Potion, 
+            keys.increase_strength :Potion, 
+            keys.invisibility :Potion, 
+            keys.silence :Potion, 
+            keys.fire_resistance :Potion, 
+            keys.frozen_resistance :Potion, 
+            keys.poison_resistance :Potion, 
+            keys.vampiric :Potion, 
+            keys.arcane_hunger :Potion, 
+            keys.luck :Potion,                                          
+        }
+
         # Base Costs Template
         self.base_loot_costs = {
             keys.healing: 20,
