@@ -1,3 +1,10 @@
+from scripts.engine.keys.keys import keys
+
+# These go to the item slots when picked up. Arrows are ammo, and the others
+# crash or disappear when equipped
+# TODO: Remove the others when the weapon system is updated
+NOT_EQUIPPED_ON_PICKUP = {keys.arrow, keys.bow, keys.crossbow, keys.sceptre, keys.hatchet, keys.scythe}
+
 # Keeps track of the active weapon slot and makes sure the player holds the weapon in it
 class Equipment():
     def __init__(self, game, slots):
@@ -22,6 +29,16 @@ class Equipment():
     def Next_Slot(self):
         next_slot = (self.slots.index(self.active_slot) + 1) % len(self.slots)
         self.Set_Active_Slot(self.slots[next_slot])
+
+    # Finds an empty weapon slot for a picked up weapon, the active slot comes first
+    def Find_Pickup_Slot(self, item):
+        if item.sub_category != keys.weapon or item.type in NOT_EQUIPPED_ON_PICKUP:
+            return None
+
+        for inventory_slot in [self.active_slot] + self.slots:
+            if not inventory_slot.item:
+                return inventory_slot
+        return None
 
     # Runs every frame, so nothing else has to equip or unequip when a slot changes
     def Update(self):

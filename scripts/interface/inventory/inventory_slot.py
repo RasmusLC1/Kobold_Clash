@@ -5,6 +5,7 @@ from scripts.engine.utility.rect_handler import Rect_Handler
 LIGHT_GREY = (211, 211, 211)
 BLACK = (0, 0, 0)
 GOLD = (255, 215, 0)
+GREEN = (80, 220, 100)
 
 class Inventory_Slot():
     def __init__(self, game, pos, type, size, index, accepts, key = None, background = None):
@@ -103,6 +104,10 @@ class Inventory_Slot():
         self.Render_Key(surf)
         if self.item.amount > 1:
             self.Render_Item_Amount(surf)
+
+    # Shows that the dragged item can be dropped here
+    def Render_Drop_Highlight(self, surf):
+        pygame.draw.rect(surf, GREEN, self.rect(), 2)
 
     # Render the amount of an item
     def Render_Item_Amount(self, surf):

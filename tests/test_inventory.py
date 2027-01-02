@@ -194,6 +194,18 @@ def test_shortcut_key_uses_the_item_in_its_slot(game, monkeypatch, index, key):
     assert used == [index]
 
 
+def test_held_shortcut_key_uses_the_item_once_per_press(game, monkeypatch):
+    item = put(game, BAG, loot(game))
+    used = []
+    monkeypatch.setattr(item, "Activate", lambda: used.append(1))
+    for presses in (1, 2):
+        monkeypatch.setitem(game.keyboard_handler.key_states, pygame.K_1, True)
+        play(game, 90)
+        monkeypatch.setitem(game.keyboard_handler.key_states, pygame.K_1, False)
+        play(game, 1)
+        assert len(used) == presses
+
+
 # ---- Equipping ----
 
 def test_weapon_is_held_only_while_it_is_in_the_active_slot(game, monkeypatch):
@@ -231,20 +243,90 @@ def test_picked_up_items_stack_before_using_a_new_slot(game):
 
 
 def test_picked_up_items_use_the_bag_and_runes_the_rune_slots(game):
-    weapon, spell = sword(game), rune(game)
-    assert weapon.Pick_Up() and spell.Pick_Up()
-    assert contents(game) == {BAG: weapon, RUNE: spell}
+    item, spell = loot(game), rune(game)
+    assert item.Pick_Up() and spell.Pick_Up()
+    assert contents(game) == {BAG: item, RUNE: spell}
 
 
-def test_full_bag_refuses_items(game):
+def test_picked_up_weapons_fill_the_weapon_slots_before_the_bag(game):
+    game.inventory.Increment_Weapon_Inventory()  # The active slot is filled first
+    active = game.inventory.equipment.active_slot.index
+    other = WEAPON + WEAPON + 1 - active
+    first, second, third = (sword(game) for _ in range(3))
+    for weapon in (first, second, third):
+        assert weapon.Pick_Up()
+        play(game, 1)
+    assert contents(game) == {active: first, other: second, BAG: third}
+    assert held(game) is first
+
+
+@pytest.mark.parametrize("type", [keys.sword, keys.spear, keys.halberd, keys.torch])
+def test_picked_up_weapon_survives_attacking(game, type):
+    weapon = game.item_handler.Spawn_Weapon(game.player.pos, type)
+    weapon.Pick_Up()
+    play(game, 3)
+    for _ in range(8):  # Some weapons pick a random attack
+        game.player.Trigger_Attack_Animation()
+        play(game, 40)
+        assert held(game) is weapon
+
+
+@pytest.mark.parametrize("type", [keys.bow, keys.arrow, keys.hatchet, keys.scythe, keys.sceptre])
+def test_unfinished_weapons_and_arrows_go_to_the_bag(game, type):
+    weapon = game.item_handler.Spawn_Weapon(game.player.pos, type)
+    assert weapon.Pick_Up()
+    play(game, 5)
+    assert contents(game) == {BAG: weapon}
+
+
+def test_full_bag_refuses_items_and_tells_the_player_once(game, monkeypatch):
     for index in range(9):
-        slot(game, index).Add_Item(loot(game))
-    item = sword(game)
-    assert not item.Pick_Up()
+        slot(game, index).Add_Item(sword(game))
+    item = loot(game)
+    texts = []
+    monkeypatch.setattr(game.text_box_handler, "Spawn_Damage_Text", lambda pos, effect, text: texts.append(text))
+    for _ in range(30):  # The pick up key is held
+        assert not item.Pick_Up()
+        game.inventory.Update(FRAME)
     assert item not in contents(game).values()
+    assert texts == ["Inventory full"]
+
+    assert sword(game).Pick_Up()  # There is still room in the weapon slots
 
 
 # ---- Using items on each other ----
+
+@pytest.mark.parametrize("amounts, expected", [((5, 7), {1: 12}), ((60, 70), {BAG: 31, 1: 99})])
+def test_dropping_a_stack_on_the_same_type_merges_them(game, monkeypatch, amounts, expected):
+    for index, amount in enumerate(amounts):
+        gold = game.item_handler.Spawn_Item_By_Type(keys.valuable, game.player.pos, type=keys.gold)
+        gold.Set_Amount(amount)
+        put(game, index, gold)
+    drag_to_slot(game, monkeypatch, BAG, 1)
+    assert {index: item.amount for index, item in contents(game).items()} == expected
+
+
+def test_slots_that_accept_the_dragged_item_are_highlighted(game, monkeypatch):
+    def highlighted():
+        slots = []
+        for s in game.inventory.inventory:
+            monkeypatch.setattr(s, "Render_Drop_Highlight", lambda surf, i=s.index: slots.append(i))
+        play(game, 1)
+        return slots
+
+    weapon = put(game, WEAPON, sword(game))
+    put(game, BAG, loot(game))
+    put(game, 1, game.item_handler.Spawn_Item_By_Type(keys.gem, game.player.pos, rarity_value=50))
+    assert highlighted() == []
+
+    weapon.Add_Gem_Slot(1)
+    for source, expected in ((BAG, [*range(1, 9)]), (1, [0, *range(2, 9), WEAPON]), (WEAPON, [*range(2, 9), WEAPON + 1])):
+        press(game, monkeypatch, slot(game, source).rect().center)
+        move_mouse(game, monkeypatch, (20, 20))
+        play(game, 2)
+        assert highlighted() == expected
+        release(game, monkeypatch, (20, 20))
+        play(game, 2)
 
 def test_gem_goes_into_the_weapon(game, monkeypatch):
     weapon = put(game, BAG, sword(game))

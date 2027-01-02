@@ -1,5 +1,6 @@
 from scripts.interface.inventory.move_items.combine_items import Combine_Items
 from scripts.interface.inventory.move_items.move_items import Move_Items
+from scripts.interface.inventory.move_items.move_items_rules import Moving_Items_Rules
 from scripts.engine.keys.keys import keys
 
 DOUBLE_CLICK_TIME = 0.4 # Seconds
@@ -107,6 +108,10 @@ class Inventory_Mouse():
 
         self.Place_On_Floor(slot, self.World_Pos(offset))
 
+    # Check if the dragged item can be moved to or used on the slot
+    def Can_Drop(self, slot):
+        return Moving_Items_Rules.Validate_Source_And_Target(self.slot, slot) or Combine_Items.Can_Use_On(self.slot, slot)
+
     def Place_On_Floor(self, slot, pos):
         item = slot.item
         item.Move(pos)
@@ -126,6 +131,10 @@ class Inventory_Mouse():
     def Render(self, surf, offset):
         if not self.dragging or not self.item:
             return
+
+        for slot in self.inventory.inventory:
+            if self.Can_Drop(slot):
+                slot.Render_Drop_Highlight(surf)
 
         pos = self.World_Pos(offset)
         self.item.Move(pos)

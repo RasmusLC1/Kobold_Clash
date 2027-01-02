@@ -7,6 +7,7 @@ from .utility.save_load import Save_Load
 from .utility.stacking import Stacking
 from scripts.engine.keys.keys import keys
 
+FULL_MESSAGE_COOLDOWN = 1 # Seconds
 
 # Holds the inventory slots and is the only part of the inventory that the rest
 # of the game uses
@@ -22,6 +23,7 @@ class Inventory_Handler():
         self.mouse = Inventory_Mouse(game, self)
         self.keyboard_handler = Keyboard_Inventory(game, self.inventory)
         self.saved_data = {}
+        self.full_message_cooldown = 0
 
     def Save_Inventory_Data(self):
         self.saved_data = Save_Load.Save_Inventory_Data(self.inventory, self.equipment.active_slot.index)
@@ -33,6 +35,7 @@ class Inventory_Handler():
 
     # General Update function
     def Update(self, delta_time, offset=(0, 0)):
+        self.full_message_cooldown = max(0, self.full_message_cooldown - delta_time)
         for inventory_slot in self.inventory:
             inventory_slot.Update(delta_time)
 
@@ -72,7 +75,8 @@ class Inventory_Handler():
         return None
 
 # ADD AND REMOVE ITEMS
-    # Runes go in the rune slots, everything else in the item slots
+    # Runes go in the rune slots, weapons in an empty weapon slot, and everything
+    # else in the item slots
     # Returns False if there is no room
     def Add_Item(self, item):
         slot_type = keys.rune if item.sub_category == keys.rune else keys.item
@@ -80,14 +84,23 @@ class Inventory_Handler():
             self.game.item_handler.Remove_Item(item)
             return True
 
-        inventory_slot = self.Find_Empty_Slot(slot_type)
+        inventory_slot = self.equipment.Find_Pickup_Slot(item) or self.Find_Empty_Slot(slot_type)
         if not inventory_slot or not inventory_slot.Add_Item(item):
+            self.Show_Full_Message()
             return False
 
         self.game.item_handler.Remove_Item(item)
         item.Update(self.game.delta_time)
         item.Remove_Tile()
         return True
+
+    # Has a cooldown since picking up is tried every frame while the key is held
+    def Show_Full_Message(self):
+        if self.full_message_cooldown:
+            return
+        self.full_message_cooldown = FULL_MESSAGE_COOLDOWN
+        pos = self.game.player.rect().midtop
+        self.game.text_box_handler.Spawn_Damage_Text((pos[0] - 100, pos[1]), None, 'Inventory full')
 
     def Remove_Item(self, item):
         inventory_slot = self.Find_Item_Slot(item)

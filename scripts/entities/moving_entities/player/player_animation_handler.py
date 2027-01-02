@@ -8,7 +8,7 @@ ATTACK_TYPES = {
     keys.bow : [keys.bow_draw],
     keys.crossbow : [keys.crossbow_attack],
     keys.bell : [keys.stab, keys.two_hand],
-    keys.halberd : [keys.stab, keys.two_hand],
+    keys.halberd : [keys.cut], # The only attack with halberd images
     keys.hatchet : [keys.cut],
     keys.sceptre : [keys.two_hand, keys.stab],
     keys.scythe : [keys.two_hand],
