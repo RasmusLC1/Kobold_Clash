@@ -6,9 +6,9 @@ class Sceptre(Weapon):
         super().__init__(game, pos, keys.sceptre, 3, 2, 3, 100, 'one_handed_melee', damage_type)
         self.heal_cooldown = 0
 
-    def Update(self, offset=...):
+    def Update(self, delta_time, offset=(0, 0)):
         self.Update_Heal_Cooldown()
-        return super().Update(offset)
+        return super().Update(delta_time, offset)
 
     # Handle special attack charge
     def Ability(self):

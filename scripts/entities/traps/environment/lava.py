@@ -3,7 +3,6 @@ from scripts.engine.keys.keys import keys
 from ..traps.shared.shared_registry import register_trap
 import random
 
-# TODO: General rewrite for the update logic
 @register_trap(keys.lava_env) # Low value as this needs to be spawned as lakes
 class Lava(Trap):
     def __init__(self, game, pos):

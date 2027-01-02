@@ -1,7 +1,6 @@
 from scripts.engine.keys.keys import keys
 
-# These go to the item slots when picked up. Arrows are ammo, and the others
-# crash or disappear when equipped
+# Arrows are ammo, and the others crash or disappear when equipped
 # TODO: Remove the others when the weapon system is updated
 NOT_EQUIPPED_ON_PICKUP = {keys.arrow, keys.bow, keys.crossbow, keys.sceptre, keys.hatchet, keys.scythe}
 

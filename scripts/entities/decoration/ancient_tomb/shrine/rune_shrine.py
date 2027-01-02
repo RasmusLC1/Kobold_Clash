@@ -39,9 +39,8 @@ class Rune_Shrine(Menu_Shrine):
         self.game.state_machine.Set_State('rune_shrine_menu')
         self.game.clatter.Generate_Clatter(self.pos, 400)
 
-    # TODO: NEEDS REWORK
     def Select_Available_Rune(self):
-        rune = self.game.item_handler.Spawn_Rune(pos = (999, 999), type = None, rarity_value = random.randint(50-80))
+        rune = self.game.item_handler.Spawn_Rune(pos = (999, 999), type = None, rarity_value = random.randint(50, 80))
         if not rune:
             print("RUNE FAILED TO SPAWN")
             return False

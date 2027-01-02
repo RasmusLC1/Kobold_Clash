@@ -7,6 +7,11 @@ class Arrow(Projectile):
         super().__init__(game, pos, keys.arrow, damage=3, speed=6, range=8, max_charge_time=10, weapon_class=keys.arrow,  effect=damage_type, shoot_distance=50, max_animation=0, amount=amount, add_to_tile=add_arrow_to_tile)
         self.direction = direction  # Store the direction vector
 
+    def Load_Data(self, data):
+        super().Load_Data(data)
+        # The shooter is not saved, so an arrow that was in the air lands here
+        if self.shoot_speed:
+            self.Reset_Shot()
 
     
     def Set_Speed(self, speed):

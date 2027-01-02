@@ -9,6 +9,8 @@ import random
 DAMAGE_COOLDOWN = 1
 
 class Trap(PhysicsEntity):
+    effect_cooldown = DAMAGE_COOLDOWN # Seconds before the same entity is affected again
+
     def __init__(self, game, pos, type, size = (32, 32), max_animation = 0,
                  animation_cooldown_max = 0):
         super().__init__(game, type, 'trap', pos, size,
@@ -93,7 +95,7 @@ class Trap(PhysicsEntity):
             if not self.rect().colliderect(entity.rect()):
                 continue
             self.Apply_Entity_Effect(entity)
-            self.damaged_entities[entity.ID] = Cooldown_Handler(DAMAGE_COOLDOWN, DAMAGE_COOLDOWN)
+            self.damaged_entities[entity.ID] = Cooldown_Handler(self.effect_cooldown, self.effect_cooldown)
 
 
     def Apply_Entity_Effect(self, entity):

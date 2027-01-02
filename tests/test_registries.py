@@ -29,12 +29,7 @@ FRAMES_TO_PLAY = 20
 
 # Content that does not work yet.
 KNOWN_BROKEN = {
-    "weapon sceptre": "crashes when equipped, Sceptre.Update() has no offset",
     "weapon crossbow": "unfinished, cannot be created",
-    # Traps
-    "trap water_env": "the trap spawner looks for shallow, medium and deep_water_env",
-    "trap ice_env": "the trap spawner looks for shallow, medium and deep_ice_env",
-    "trap arrow_trap": "leaves three extra arrows behind every time a save is loaded",
     # Decorations
     "decoration boss_room": "needs a level, which the spawner does not give it",
     "decoration crystal_fountain": "has no sprite and no sound",
@@ -44,13 +39,13 @@ KNOWN_BROKEN = {
 }
 
 # Names that are registered twice. effigy_tomb.py and blood_shrine.py both use this one.
-KNOWN_DUPLICATES = {"keys.blood_shrine"}
+KNOWN_DUPLICATES = set()
 
 # Files with registered classes that the game never loads
-KNOWN_NOT_LOADED = {"scripts.entities.decoration.ancient_tomb.brazier"}
+KNOWN_NOT_LOADED = set()
 
 # Crash on everything except the player, but nothing else ever gets them
-PLAYER_ONLY_EFFECTS = {keys.arcane_conduit}
+PLAYER_ONLY_EFFECTS = {}
 
 
 def find_game_modules():
@@ -366,6 +361,74 @@ def test_trap(start, errors, dungeon, type):
         trap.Apply_Entity_Effect(entity)
     play(game, FRAMES_TO_PLAY)
     load(game, saved)
+    check(errors)
+
+
+def step_into_lake(game, type, depth):
+    """Covers the area around the player. A trap only notices an entity when it enters
+    the tile, and the game only looks for nearby traps once a second."""
+    spawner = game.trap_handler.trap_spawner
+    x, y = (int(value // 32) for value in game.player.pos)
+    for tile_x in range(x - 5, x + 6):
+        for tile_y in range(y - 5, y + 6):
+            spawner.Spawn_Traps((tile_x * 32, tile_y * 32), type)
+            game.trap_handler.traps[-1].Set_Sub_Category(depth)
+    game.player.Remove_Tile()
+    game.player.Set_Tile()
+    play(game, 70)
+
+
+@pytest.mark.parametrize("type", [keys.water_env, keys.ice_env])
+def test_a_lake_has_one_depth_that_is_saved(game, errors, type):
+    spawner = game.trap_handler.trap_spawner
+    x, y = (int(value // 32) for value in game.player.pos)
+    for tile_x in (x, x + 1):
+        for tile_y in (y, y + 1):
+            assert spawner.Spawn_Traps((tile_x * 32, tile_y * 32), type)
+    depths = [trap.sub_category for trap in game.trap_handler.traps]
+    assert len(depths) == 4 and len(set(depths)) == 1
+
+    load(game, save(game))
+    assert [trap.sub_category for trap in game.trap_handler.traps] == depths
+    for trap in game.trap_handler.traps:
+        assert trap.animation_handler.sprite is game.assets[trap.sub_category]
+    check(errors)
+
+
+@pytest.mark.parametrize("depth, slow", [(keys.shallow_water_env, 2), (keys.medium_water_env, 4), (keys.deep_water_env, 8)])
+def test_deeper_water_slows_more(game, errors, depth, slow):
+    step_into_lake(game, keys.water_env, depth)
+    play(game, 120)
+    assert slow - 2 <= game.player.Get_Effect_Strength(keys.slow) <= slow
+    assert game.player.Get_Effect_Strength(keys.wet)
+    check(errors)
+
+
+def test_ice_is_slippery_until_you_leave_it(game, errors):
+    movement = game.player.movement
+    friction, acceleration = movement.Get_Grip(FRAME)
+    step_into_lake(game, keys.ice_env, keys.medium_ice_env)
+    assert movement.Get_Grip(FRAME) == (friction / 4, acceleration / 4)
+
+    game.trap_handler.Clear_Traps()
+    play(game, 30)
+    assert movement.Get_Grip(FRAME) == (friction, acceleration)
+    check(errors)
+
+
+def test_arrow_trap_keeps_its_arrows_when_loaded_while_shooting(start, errors):
+    game = start(keys.ancient_tomb)
+    assert game.trap_handler.trap_spawner.Spawn_Traps(tuple(game.player.pos), keys.arrow_trap)
+    trap = game.trap_handler.traps[-1]
+    trap.Shoot_Arrow()
+    assert trap.arrows[0].shoot_speed
+    load(game, save(game))
+
+    trap = game.trap_handler.traps[-1]
+    assert len(trap.arrows) == 3
+    for arrow in trap.arrows:
+        assert arrow in game.item_handler.items
+        assert not arrow.pickup_allowed, "The player can pick up the arrows of the trap"
     check(errors)
 
 

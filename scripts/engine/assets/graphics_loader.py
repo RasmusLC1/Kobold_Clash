@@ -610,12 +610,14 @@ class Graphics_Loader:
     def Asset_Environment_List(self):
         Environment_assets = {
             keys.lava_env: get_tiles_from_sheet('environment/lava.png', 2, 0, 0, 0, 32, 32),
-            keys.shallow_water_env: get_tiles_from_sheet('environment/Water.png', 2, 0, 32, 0, 32, 32),
-            keys.medium_water_env: get_tiles_from_sheet('environment/Water.png', 2, 0, 32, 32, 32, 32),
-            keys.deep_water_env: get_tiles_from_sheet('environment/Water.png', 2, 0, 32, 32, 32, 32),
-            keys.shallow_ice_env: get_tiles_from_sheet('environment/Water.png', 1, 0, 112, 0, 32, 32),
-            keys.medium_ice_env: get_tiles_from_sheet('environment/Water.png', 1, 0, 112, 32, 32, 32),
-            keys.deep_ice_env: get_tiles_from_sheet('environment/Water.png', 1, 0, 112, 32, 32, 32),
+            keys.water_env: get_tiles_from_sheet('environment/Water.png', 2, 0, 64, 0, 32, 32),
+            keys.shallow_water_env: get_tiles_from_sheet('environment/Water.png', 2, 0, 64, 0, 32, 32),
+            keys.medium_water_env: get_tiles_from_sheet('environment/Water.png', 2, 0, 64, 32, 32, 32),
+            keys.deep_water_env: get_tiles_from_sheet('environment/Water.png', 2, 0, 64, 64, 32, 32),
+            keys.ice_env: get_tiles_from_sheet('environment/Water.png', 0, 0, 160, 224, 32, 32),
+            keys.shallow_ice_env: get_tiles_from_sheet('environment/Water.png', 0, 0, 160, 224, 32, 32),
+            keys.medium_ice_env: get_tiles_from_sheet('environment/Water.png', 0, 0, 160, 224, 32, 32),
+            keys.deep_ice_env: get_tiles_from_sheet('environment/Water.png', 0, 0, 160, 224, 32, 32),
         }
         self.assets.update(Environment_assets)
 

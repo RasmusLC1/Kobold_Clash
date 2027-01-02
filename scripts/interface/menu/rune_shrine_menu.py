@@ -5,8 +5,6 @@ from scripts.interface.menu.menu import Menu
 from scripts.engine.keys.keys import keys
 import pygame
 
-# TODO: REWORK since runes have been changed
-
 class Rune_Shrine_Menu(Menu):
     def __init__(self, game) -> None:
         super().__init__(game)
