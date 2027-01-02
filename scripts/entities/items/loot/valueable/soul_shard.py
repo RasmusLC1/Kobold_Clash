@@ -3,8 +3,8 @@ import random
 from scripts.engine.keys.keys import keys
 
 class Soul_Shard(Valuable):
-    def __init__(self, game, pos):
-        super().__init__(game, keys.soul_shard, pos, 1)
+    def __init__(self, game, type, pos, amount, rarity_value):
+        super().__init__(game, type, pos, value=1, amount=amount)
 
     def Pick_Up(self):
         self.game.item_handler.Remove_Item(self, True)

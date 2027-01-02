@@ -337,7 +337,7 @@ class TestUnstableCrystal:
     @staticmethod
     def place(entity, x, y):
         entity.rect.return_value = pygame.Rect(x, y, 32, 32)
-        entity.Get_Effect.return_value = None
+        entity.Get_Effect_Strength.return_value = 0
         return entity
 
     # The crystal is at (100, 100) and 32 pixels wide, its trigger reaches 10 pixels past each side

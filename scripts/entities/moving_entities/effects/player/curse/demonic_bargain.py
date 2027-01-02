@@ -13,6 +13,8 @@ class Demonic_Bargain(Effect):
         if not self.effect_strength:
             return False
         
+        self.entity.Set_Healing_Enabled(False) # Poison and loading a save turn healing back on
+
         if self.entity.Get_Effect_Strength(keys.poison):
             return True
         

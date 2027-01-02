@@ -11,7 +11,7 @@ class Blood_Ring(Effect):
 
 
     def Damage_Dealt(self, damage):
-        modifier = 10 - self.effect_strength
+        modifier = max(1, 10 - self.effect_strength)
         damage_heal = max(1, damage // modifier) * 3 # 3 times as efficient 
         self.entity.Set_Effect(keys.healing, damage_heal)
     

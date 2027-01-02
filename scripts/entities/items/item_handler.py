@@ -214,6 +214,9 @@ class Item_Handler():
         for item in nearby_items:
             if item.type == 'torch':
                 continue
+            # Weapons held by enemies, and spells and arrows in flight
+            if item.picked_up or getattr(item, 'entity', None):
+                continue
             item.Pick_Up()
         return True
 

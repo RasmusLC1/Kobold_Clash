@@ -9,13 +9,19 @@ import pytest
 from main import Game
 from scripts.engine.keys.keys import keys
 from scripts.entities.decoration.decoration_spawning.select_floor_tiles import Select_Floor_Tiles
+from scripts.entities.decoration.crystal_caverns.crystal_fountain import Crystal_Fountain
 from scripts.entities.decoration.shared.bones.bones import Bones
 from scripts.entities.decoration.shared.shrine.shrine_types import hunter_shrine
 from scripts.entities.entity.entities import PhysicsEntity
 from scripts.entities.items.weapons.close_combat.sceptre import Sceptre
 from scripts.entities.items.weapons.close_combat.staff import Staff
+from scripts.entities.moving_entities.effects.player.player_registry import EFFECTS_REGISTRY
+from scripts.entities.moving_entities.effects.registry import EFFECT_REGISTRY
 from scripts.entities.moving_entities.enemies.ancient_tomb.dwellers.ghoul import Ghoul
+from scripts.entities.moving_entities.enemies.ancient_tomb.skeleton.skeleton_ranger import Skeleton_Ranger
 from scripts.entities.moving_entities.enemies.ancient_tomb.skeleton.skeleton_undertaker import Skeleton_Undertaker
+from scripts.entities.traps.traps.ancient_tomb.soul_trap import Soul_Trap
+from scripts.entities.traps.traps.crystal_caverns.unstable_crystal import Unstable_Crystal
 from scripts.level_generation.entities.spawn_enemy import Spawn_Enemy
 
 FRAME = 1 / 60
@@ -417,6 +423,142 @@ def test_bone_seekers_use_bones_they_touch(game, enemy_type):
     else:
         assert len(game.enemy_handler.enemies) == 2
         assert type(game.enemy_handler.enemies[1]) is type(fallen)
+
+
+# EFFECTS
+def remove_enemies_and_traps(game):
+    game.enemy_handler.enemies.clear()
+    game.trap_handler.Clear_Traps()
+
+
+def hit_player(game, damage=10):
+    """Returns how much health the hit cost."""
+    player = game.player
+    health = player.health
+    player.damage_cooldown = 0
+    player.Damage_Taken(damage)
+    return health - player.health
+
+
+@pytest.mark.parametrize("registry", [EFFECT_REGISTRY, EFFECTS_REGISTRY])
+def test_every_effect_is_found_under_its_own_name(game, registry):
+    for name, effect_class in registry.items():
+        effect = game.player.Get_Effect(name)
+        assert type(effect) is effect_class
+        assert effect.effect_type == name
+
+
+@pytest.mark.parametrize("name", list(EFFECTS_REGISTRY) + [keys.resistance, keys.invisibility, keys.increase_strength])
+def test_player_effects_run_and_can_be_removed(tmp_path, capsys, name):
+    random.seed(1)
+    game = start_game(tmp_path)
+    game.state_machine.New_Game()
+    play(game, 5)
+    remove_enemies_and_traps(game)
+    player = game.player
+    capsys.readouterr()
+
+    for strength in (1, 10):
+        assert player.Set_Effect(name, strength, True)
+        play(game, 10)
+        hit_player(game)
+        player.effects.Damage_Dealt(10)
+        play(game, 10)
+        player.Remove_Effect(name, strength)
+        play(game, 2)
+
+        assert not player.Get_Effect_Strength(name)
+        assert player.healing_enabled and player.active_ability is None
+        assert player.strength == player.strength_holder
+    assert "effect" not in capsys.readouterr().out.lower() # Errors in effects are only printed
+
+
+def test_damage_effects_change_the_damage_taken(game):
+    remove_enemies_and_traps(game)
+    player = game.player
+    for name, strength, expected in ((keys.resistance, 4, 6), (keys.black_coin, 10, 15), (keys.halo, 9, 0)):
+        player.health = player.max_health
+        player.Set_Effect(name, strength, True)
+        play(game, 1)
+        assert hit_player(game) == expected, name
+        player.Remove_Effect(name, strength)
+
+
+def test_player_takes_no_damage_while_rolling(game):
+    remove_enemies_and_traps(game)
+    movement = game.player.movement_handler
+    movement.stamina = 0
+    movement.Roll_Forward()
+    play(game, 2)
+
+    assert hit_player(game, 1000) == 0
+    assert not game.player.effects.active_effect_symbols
+
+    play(game, 40)
+    assert hit_player(game) == 10
+
+
+def test_soul_trap_drains_the_soul_until_the_shard_is_found(game):
+    remove_enemies_and_traps(game)
+    player = game.player
+    player.health = 50
+    Soul_Trap(game, tuple(player.tile.scaled_pos)).Apply_Entity_Effect(player)
+    play(game, 10)
+    shard = next(item for item in game.item_handler.items if item.type == keys.soul_shard)
+    assert not player.healing_enabled and not player.Set_Effect(keys.healing, 5)
+
+    shard.Pick_Up()
+    assert shard not in game.item_handler.items
+    assert player.Set_Effect(keys.healing, 5)
+    assert player.health == 55
+
+
+def test_magnet_only_takes_loose_items(game):
+    remove_enemies_and_traps(game)
+    player = game.player
+    enemy = Skeleton_Ranger(game, list(player.pos))
+    game.enemy_handler.enemies.append(enemy)
+    enemy.Trigger_Attack()
+    gold = game.item_handler.Spawn_Item_By_Type(keys.valuable, tuple(player.pos), type=keys.gold)
+    player.Set_Effect(keys.magnet, 4, True)
+
+    play(game, 10)
+
+    assert gold not in game.item_handler.items
+    assert not game.inventory.Find_Item_Slot(enemy.active_weapon)
+
+
+def test_curses_still_work_after_poison_and_loading(game, tmp_path):
+    remove_enemies_and_traps(game)
+    for name in (keys.demonic_bargain, keys.forsaken_grimoire, keys.silence):
+        game.player.Set_Effect(name, 2, True)
+    game.player.Set_Effect(keys.poison, 1)
+    play(game, 120)
+    assert not game.player.Get_Effect_Strength(keys.poison)
+    assert not game.player.healing_enabled
+
+    player = save_and_load(game, tmp_path).player
+    play(player.game, 2)
+    assert not player.healing_enabled
+    assert player.active_ability == keys.silence
+    assert player.Get_Effect_Strength(keys.forsaken_grimoire) == 2
+    assert not player.Get_Effect_Strength(keys.blood_tomb)
+
+
+def test_silent_players_do_not_disturb_unstable_crystals(game):
+    remove_enemies_and_traps(game)
+    player = game.player
+    crystal = Unstable_Crystal(game, tuple(player.pos))
+    assert crystal._Twitch([player])
+    player.Set_Effect(keys.silence, 3)
+    assert not crystal._Twitch([player])
+
+
+def test_fountain_gives_resistance_once(game):
+    fountain = Crystal_Fountain(game, tuple(game.player.pos))
+    assert fountain.Open()
+    assert game.player.Get_Effect_Strength(keys.resistance) == 4
+    assert not fountain.Open()
 
 
 def inventory_contents(game):

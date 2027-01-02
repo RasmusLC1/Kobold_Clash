@@ -1,3 +1,4 @@
+import math
 from scripts.entities.moving_entities.effects.effect import Effect
 from scripts.engine.keys.keys import keys
 from ..player_registry import register_effect
@@ -18,7 +19,7 @@ class Black_Coin(Effect):
 
     def Damage_Taken(self, damage, attacker):
         # Scale: Level 1 = +5% damage, Level 10 = +50% damage
-        scaling_factor = 1 + (self.effect_strength * 0.05)
-        total_damage = round(damage * scaling_factor)
+        # The normal damage has already been subtracted, so only take the extra part
+        extra_damage = math.ceil(damage * self.effect_strength * 0.05)
         
-        self.entity.Set_Health(self.entity.health - total_damage)
+        self.entity.Set_Health(self.entity.health - extra_damage)

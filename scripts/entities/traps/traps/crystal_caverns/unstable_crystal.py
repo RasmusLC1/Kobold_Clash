@@ -53,7 +53,7 @@ class Unstable_Crystal(Trap):
 
     def _Twitch(self, nearby_entities):
         for entity in nearby_entities:
-            if entity.Get_Effect(keys.silence): # Silent player does not disrupt crystal
+            if entity.Get_Effect_Strength(keys.silence): # Silent player does not disrupt crystal
                 continue
             if not entity.rect().colliderect(self.warning_rect()):
                 continue

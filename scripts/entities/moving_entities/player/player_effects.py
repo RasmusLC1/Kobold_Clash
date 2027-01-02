@@ -1,8 +1,12 @@
 from scripts.entities.moving_entities.effects.effects_handler import Status_Effect_Handler
-from scripts.entities.moving_entities.effects.player.player_registry import EFFECTS_REGISTRY, register_effect
+from scripts.entities.moving_entities.effects.player.player_registry import EFFECTS_REGISTRY
 from scripts.entities.moving_entities.effects.player import load_all
 from scripts.engine.keys.keys import keys
 from scripts.entities.moving_entities.player.effect_icon import Effect_Icon
+
+
+# Set every frame while rolling or dashing, so they have no sound or icon
+HIDDEN_EFFECTS = {"player_movement_invunerable"}
 
 
 class Player_Status_Effect_Handler(Status_Effect_Handler):
@@ -19,6 +23,10 @@ class Player_Status_Effect_Handler(Status_Effect_Handler):
         self.sound_cooldown = 0
 
         self.Initalise_Effect_Icons()
+
+    # The player also has effects that no other entity can have
+    def Find_Effect_Class(self, effect_name):
+        return EFFECTS_REGISTRY.get(effect_name) or super().Find_Effect_Class(effect_name)
 
     def Load_Data(self, data):
         super().Load_Data(data)
@@ -45,6 +53,9 @@ class Player_Status_Effect_Handler(Status_Effect_Handler):
         try:
             if not super().Set_Effect(effect_name, duration, permanent):
                 return False
+
+            if effect_name in HIDDEN_EFFECTS:
+                return True
 
             self.Play_Sound_Effect(effect_name)
             return self.Set_Effect_Icon(effect_name)
