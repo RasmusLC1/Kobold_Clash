@@ -3,6 +3,8 @@ import random
 from scripts.engine.keys.keys import keys
 
 class Hunter_Treasure(Valuable):
-    def __init__(self, game, pos):
-        super().__init__(game, keys.hunter_treasure, pos, 1)
-        self.description = f"Return to\nhunter shrine"
+    def __init__(self, game, type, pos, amount, rarity_value):
+        super().__init__(game, type, pos, value=1, amount=amount)
+
+    def Set_Description(self):
+        self.description = "Return to\nhunter shrine"

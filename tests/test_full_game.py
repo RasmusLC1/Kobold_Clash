@@ -9,9 +9,13 @@ import pytest
 from main import Game
 from scripts.engine.keys.keys import keys
 from scripts.entities.decoration.decoration_spawning.select_floor_tiles import Select_Floor_Tiles
+from scripts.entities.decoration.shared.bones.bones import Bones
+from scripts.entities.decoration.shared.shrine.shrine_types import hunter_shrine
 from scripts.entities.entity.entities import PhysicsEntity
 from scripts.entities.items.weapons.close_combat.sceptre import Sceptre
 from scripts.entities.items.weapons.close_combat.staff import Staff
+from scripts.entities.moving_entities.enemies.ancient_tomb.dwellers.ghoul import Ghoul
+from scripts.entities.moving_entities.enemies.ancient_tomb.skeleton.skeleton_undertaker import Skeleton_Undertaker
 from scripts.level_generation.entities.spawn_enemy import Spawn_Enemy
 
 FRAME = 1 / 60
@@ -367,6 +371,52 @@ def test_portal_menu_shows_the_portal_that_was_opened(game):
     assert menu.unlock_portal_button and not menu.enter_portal_button
     unlocked.Open()
     assert menu.enter_portal_button and not menu.unlock_portal_button
+
+
+@pytest.mark.parametrize("load_first", [False, True])
+def test_hunter_treasure_can_be_returned_for_a_reward(game, tmp_path, monkeypatch, load_first):
+    monkeypatch.setattr(hunter_shrine, "GOOD_REWARDS", {keys.thorns: 3})
+    find_shrine(game, keys.hunter_shrine).Open()
+    if load_first:
+        game = save_and_load(game, tmp_path)
+    treasures = [item for item in game.item_handler.items if item.type == keys.hunter_treasure]
+    assert len(treasures) == 3
+    assert treasures[0].description == "Return to\nhunter shrine"
+
+    shrine = next(d for d in game.decoration_handler.decorations if d.type == keys.hunter_shrine and d.animation == 1)
+    treasure = treasures[0]
+    assert treasure.Pick_Up()
+    play(game, 1)
+    game.player.pos[:] = shrine.pos
+    game.player.Set_Tile()
+    treasure.Move(shrine.pos)
+
+    assert not treasure.Place_Down() # Used up by the shrine
+    assert shrine.animation == 2
+    assert game.player.Get_Effect_Strength(keys.thorns) == 3
+
+
+@pytest.mark.parametrize("enemy_type", [keys.ghoul, keys.skeleton_undertaker])
+def test_bone_seekers_use_bones_they_touch(game, enemy_type):
+    enemy_class = {keys.ghoul: Ghoul, keys.skeleton_undertaker: Skeleton_Undertaker}[enemy_type]
+    fallen = game.enemy_handler.enemies[0] # Can be revived in this dungeon type
+    enemy = enemy_class(game, list(game.player.pos))
+    game.enemy_handler.enemies[:] = [enemy]
+    bones = Bones(game, list(enemy.pos), fallen.type)
+    game.decoration_handler.Add_Decoration(bones)
+    enemy.health = 1
+    # The player has to be seen before abilities are used
+    enemy.intent_manager.movement_strategies.Line_Of_Sight = lambda pos: True
+    enemy.Trigger_Attack = lambda: None
+
+    play(game, 60)
+
+    assert bones not in game.decoration_handler.decorations
+    if enemy_type == keys.ghoul:
+        assert enemy.Get_Effect_Strength(keys.healing) or enemy.health > 1
+    else:
+        assert len(game.enemy_handler.enemies) == 2
+        assert type(game.enemy_handler.enemies[1]) is type(fallen)
 
 
 def inventory_contents(game):

@@ -11,14 +11,9 @@ class Valuable_Loot_Handler(Loot_Types_Handler):
 
         self.loot_map = {
             keys.gold: Gold,
-            keys.hunter_treasure: self.Spawn_Hunter_Treasure
+            keys.hunter_treasure: Hunter_Treasure
         }
 
         self.loot_types_cost = {
             keys.gold : 1,
         }
-
-
-    def Spawn_Hunter_Treasure(self, pos, amount = 0, type = None):
-        loot = Hunter_Treasure(self.game, pos)
-        return loot

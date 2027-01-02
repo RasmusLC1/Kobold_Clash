@@ -50,7 +50,6 @@ class Bone_Seeker(Passive_Ability):
             
         self.entity.locked_on_target = False
         self.game.enemy_handler.Add_To_Pathfinding_Queue(self.entity, nearby_bones[0].pos)
-        self.entity.intent_manager.Set_Movement_Strategy(keys.medium_range)
         self.target_bones = nearby_bones[0]
 
     def Bones_Collision_Check(self):
