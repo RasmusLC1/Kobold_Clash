@@ -1,4 +1,3 @@
-# tests/test_traps.py
 import os
 from collections import deque
 from unittest.mock import MagicMock, Mock, patch

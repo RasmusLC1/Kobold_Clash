@@ -1,4 +1,3 @@
-# tests/test_initialization.py
 import pytest
 from scripts.game.game_initialiser import Game_Initialiser
 

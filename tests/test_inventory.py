@@ -1,4 +1,3 @@
-# tests/test_inventory.py
 # Uses the inventory in a real game, with the mouse clicks and drags a player would make.
 import random
 

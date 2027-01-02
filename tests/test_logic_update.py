@@ -1,4 +1,3 @@
-# tests/test_logic_update.py
 import pytest
 
 from scripts.game.logic_update import Logic_Update

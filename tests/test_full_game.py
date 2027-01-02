@@ -1,4 +1,3 @@
-# tests/test_full_game.py
 # Runs the real game without mocks: generate a level, play it, save it, load it.
 import random
 from collections import Counter
