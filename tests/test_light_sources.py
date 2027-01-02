@@ -152,7 +152,7 @@ def test_increase_animation_flags_render_for_update(mock_game):
 
     assert crystal.render_needs_update is True
 
-from scripts.entities.decoration.ancient_tomb.brazier import Brazier
+from scripts.entities.decoration.ancient_tomb.light_sources.brazier import Brazier
 
 
 ### 5. Brazier — Toggle On/Off

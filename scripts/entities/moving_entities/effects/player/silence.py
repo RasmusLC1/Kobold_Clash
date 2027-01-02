@@ -19,6 +19,11 @@ class Silence(Effect):
 
         return set_effect
 
+    def Update_Effect(self, delta_time):
+        if not super().Update_Effect(delta_time):
+            return False
+        self.entity.Set_Active_Ability(keys.silence) 
+        return True
     
     def Remove_Effect(self, reduce_permanent=0):
         remove_effect = super().Remove_Effect(reduce_permanent)

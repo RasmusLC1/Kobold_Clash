@@ -1,22 +1,20 @@
 from scripts.entities.items.loot.loot import Loot
 import pygame
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 
 # Grants extra use to items
 class Inventory_Item(Loot):
     def __init__(self, game, type, pos, effect_power, rarity_value):
         self.effect_power = int(effect_power)
         super().__init__(game, type, pos, (16, 16), rarity_value, keys.passive)
-        self.update_cooldown = 0
+        self.update_cooldown_handler = Cooldown_Handler(5) # Check every 5 seconds
         self.loot_IDs = []
 
 
     def Update(self, delta_time):
         super().Update(delta_time)
-        if self.update_cooldown:
-            self.update_cooldown -= delta_time
-        else:
-            self.update_cooldown = 5 # Check every 5 seconds
+        if self.update_cooldown_handler.Update_Cooldown(delta_time):
             self.Check_Loot_In_Inventory()
             
             
@@ -29,7 +27,7 @@ class Inventory_Item(Loot):
         if self.game.decoration_handler.Check_Item_Collision(self):
             return None
         
-        inventory_loot = self.game.inventory.item_inventory.Find_Loot()
+        inventory_loot = self.game.inventory.Find_Loot()
 
         return inventory_loot
     

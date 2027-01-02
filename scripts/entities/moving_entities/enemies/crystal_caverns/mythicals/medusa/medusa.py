@@ -3,10 +3,11 @@ from scripts.entities.items.weapons.enemy_weapons.claw import Claw
 from scripts.entities.moving_entities.enemies.crystal_caverns.mythicals.medusa.medusa_animation_handler import Medusa_Animation_Handler
 from scripts.entities.items.weapons.magic_attacks.electric.electric_shooter import Electric_Shooter
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 import pygame
 
 RANGED_DISTANCE = 100
-ATTACK_TYPE_COOLDOWN = 0.5 # heals 1 health very second
+ATTACK_TYPE_COOLDOWN = 0.5 # Seconds
 
 class Medusa(Enemy):
 
@@ -15,6 +16,7 @@ class Medusa(Enemy):
     def __init__(self, game, pos):
         super().__init__(game, pos, keys.medusa)
         self.attack_type = keys.range
+        self.attack_type_cooldown_handler = Cooldown_Handler(ATTACK_TYPE_COOLDOWN)
         # Equip the weapon
         self.Equip_Weapon(Claw(game, self.pos)) 
         self.active_weapon.Set_Damage(keys.slash, 5)
@@ -29,12 +31,9 @@ class Medusa(Enemy):
 
     # Set the attack type based on player distance
     def Set_Attack_Type(self, delta_time):
-        if self.attack_type_cooldown > 0:
-            self.attack_type_cooldown -= delta_time
+        if not self.attack_type_cooldown_handler.Update_Cooldown(delta_time):
             return
         
-        self.attack_type_cooldown = ATTACK_TYPE_COOLDOWN
-        self.attack_type_cooldown = ATTACK_TYPE_COOLDOWN
         # ranged attack
         if self.distance_to_target > RANGED_DISTANCE and self.attack_type != keys.range:
             self.attack_distance  = 150

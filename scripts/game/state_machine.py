@@ -60,7 +60,9 @@ class State_Machine():
 
     def Game_Load(self):
 
-        self.game.level_loader.load_level_From_Save(self.game.level)
+        if not self.game.level_loader.load_level_From_Save(self.game.level):
+            self.Set_State('main_menu')
+            return
 
         self.Set_State('run_game')
 
@@ -88,7 +90,7 @@ class State_Machine():
         self.Set_State('run_game')
 
     def Game_Loop(self, delta_time):
-        self.game.camera_update.Camera_Scroll()
+        self.game.camera_update.Camera_Scroll(delta_time)
         self.game.renderer.Render()
         self.game.logic_update.Update(delta_time)
 

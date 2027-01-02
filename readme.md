@@ -8,7 +8,7 @@ I started this in August 2024 and have kept building on it since. It's partly a 
 
 I wanted to understand the problems an engine solves for you instead of relying on the solution. A* for 100 enemies without stutter, fog-of-war that doesn't leak through corners, and saving a deeply interconnected world without corrupting it are all things that engines usually handles behind the scenes. But I wanted to understand how and this is the project that taught me.
 
-The trade-off is real: this took much longer than using Godot or Unity, and the older systems (inventory and weapons, in particular) show it. But the newer systems, like the enemy AI, show why it was worth it and how much I've learnt from this project.
+The trade-off is real: this took much longer than using Godot or Unity, and the older systems like weapons show it. But the newer systems, like the enemy AI, show why it was worth it and how much I've learnt from this project.
 
 ## What's in the game
 

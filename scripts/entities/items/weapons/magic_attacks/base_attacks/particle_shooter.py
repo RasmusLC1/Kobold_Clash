@@ -1,4 +1,5 @@
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 
 
 class Particle_Shooter():
@@ -9,8 +10,7 @@ class Particle_Shooter():
         self.base_damage = 0
         self.range = range
         self.speed = speed
-        self.cooldown = 0
-        self.cooldown_max = cooldown_max
+        self.cooldown_handler = Cooldown_Handler(cooldown_max)
         self.charge = 0
         self.entity = entity
         self.ready_to_shoot = False
@@ -36,12 +36,7 @@ class Particle_Shooter():
         if not self.charge:
             return False
         
-        if self.cooldown <= 0:
-            self.cooldown = self.cooldown_max
-            return True
-        
-        self.cooldown -= delta_time
-        return False
+        return self.cooldown_handler.Update_Cooldown(delta_time)
     
 
     def Initialise_Shooting(self, entity, charge, damage):
@@ -50,6 +45,12 @@ class Particle_Shooter():
         self.base_damage = damage
         self.ready_to_shoot = True
 
+
+    # Shoots straight away, without charge or cooldown
+    def Shoot_Once(self, entity, damage):
+        self.entity = entity
+        self.base_damage = damage
+        self.Shoot_Particles()
 
     def Shoot_Particles(self):
         pass

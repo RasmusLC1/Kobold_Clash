@@ -13,6 +13,7 @@ class Soul_Drained(Effect):
         if not self.effect_strength:
             return False
         
+        self.entity.Set_Healing_Enabled(False) # Poison and loading a save turn healing back on
         self.Update_Cooldown(delta_time)
         return True
 

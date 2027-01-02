@@ -2,7 +2,7 @@ from scripts.entities.items.runes.rune import Rune
 from scripts.engine.keys.keys import keys
 
 
-# TODO: FINISH th erune
+# TODO: FINISH the rune
 class Fire_Circle_Rune(Rune):
     def __init__(self, game, type, pos, amount, rarity_value):
         super().__init__(game, keys.fire_cirlce_rune, pos, amount, rarity_value)

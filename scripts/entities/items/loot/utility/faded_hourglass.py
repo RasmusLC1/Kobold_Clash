@@ -1,13 +1,13 @@
 from scripts.entities.items.loot.radius_effect_loot import Radius_Effect_Loot
 import random
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 
 class Faded_Hourglass(Radius_Effect_Loot):
     def __init__(self, game, type, pos, amount, rarity_value):
         super().__init__(game, type, pos, 320, keys.utility, 4, amount,
                          rarity_value, max_animation=4)
-        self.slowdown_triggered = 0
-        self.animation_cooldown = 20
+        self.slowdown_cooldown_handler = Cooldown_Handler(3) # Seconds enemies are slowed
         self.slowdown_amount = 8
    
 
@@ -19,12 +19,10 @@ class Faded_Hourglass(Radius_Effect_Loot):
         return super().Update(delta_time)
 
     def Handle_Slowdown(self, delta_time):
-        if self.slowdown_triggered <= 0:
+        if self.slowdown_cooldown_handler.value <= 0:
             return
         
-        self.slowdown_triggered -= delta_time
-
-        if self.slowdown_triggered <= 0:
+        if not self.slowdown_cooldown_handler.Tick(delta_time):
             return
         
         for entity in self.nearby_entities:
@@ -32,7 +30,7 @@ class Faded_Hourglass(Radius_Effect_Loot):
                 continue
             entity.Remove_Effect(keys.slow, self.slowdown_amount)
 
-        self.nearby_entities = None
+        self.nearby_entities = []
 
     # If out of animations, reset the hourglass
     def Reset_Hourglass(self):
@@ -51,7 +49,7 @@ class Faded_Hourglass(Radius_Effect_Loot):
         if not super().Update_In_Inventory():
             return False
         
-        if self.slowdown_triggered:
+        if self.slowdown_cooldown_handler.value > 0:
             return False
 
         if self.game.mouse.left_click:
@@ -66,7 +64,7 @@ class Faded_Hourglass(Radius_Effect_Loot):
     # Effect of opening door on key
     def Slow_Enemies(self):
         self.Find_Nearby_Entities_Mouse()
-        self.slowdown_triggered = 3
+        self.slowdown_cooldown_handler.Reset_Cooldown()
         for enemy in self.nearby_entities:
             enemy.Set_Effect(keys.slow, self.slowdown_amount)
         self.Reset_Hourglass()

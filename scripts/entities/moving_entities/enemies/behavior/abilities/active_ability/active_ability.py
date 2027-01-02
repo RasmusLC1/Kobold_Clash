@@ -1,18 +1,19 @@
 from scripts.entities.moving_entities.enemies.behavior.abilities.ability import Ability
-from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 from scripts.engine.keys.keys import keys
 import time
-COOLDOWN_TIME = 50
+
 # Increases speed when enemy spots the player
 class Active_Ability(Ability):
     def __init__(self, game, entity, name, can_attack_while_triggered=False):
         super().__init__(game, entity, name, can_attack_while_triggered, is_passive=False)
-        self.ability_cooldown_handler = Cooldown_Handler(COOLDOWN_TIME)
-        self.trigger_cooldown_handler = Cooldown_Handler(1)
-        self.last_cooldown_update = time.time()
 
     def _Reset_Attack(self):
-        self.ability_cooldown_handler.Set_Cooldown(COOLDOWN_TIME)
+        self._Set_Cooldown()
+
+    # Ends the ability, which can trigger again after COOLDOWN_TIME seconds
+    def _Set_Cooldown(self):
+        self.ability_cooldown_handler.Set_Cooldown(self.COOLDOWN_TIME)
+        self.last_cooldown_update = time.time()
 
     def Update_Cooldown(self):
         current_time = time.time()

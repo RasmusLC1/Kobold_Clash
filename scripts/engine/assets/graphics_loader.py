@@ -465,21 +465,26 @@ class Graphics_Loader:
             keys.spear_stab: get_tiles_from_sheet('items/weapons/spear/spear_stab.png', 4, 0, 0, 0, 48, 48),
             
             keys.bow: get_tiles_from_sheet('items/weapons/bow/bow.png', 0, 0, 0, 0, 32, 32),
+            keys.bow_idle: get_tiles_from_sheet('items/weapons/bow/bow_idle.png', 3, 0, 0, 0, 32, 32),
             keys.bow_attack: get_tiles_from_sheet('items/weapons/bow/bow_attack.png', 2, 0, 0, 0, 32, 32),
             
             keys.arrow: get_tiles_from_sheet('items/weapons/arrow/arrow.png', 0, 0, 0, 0, 32, 32),
             keys.arrow_attack: get_tiles_from_sheet('items/weapons/arrow/arrow.png', 0, 0, 0, 0, 32, 32),
 
             keys.sceptre: get_tiles_from_sheet('items/weapons/sceptre/sceptre.png', 7, 0, 0, 0, 32, 32),
+            keys.sceptre_idle: get_tiles_from_sheet('items/weapons/sceptre/sceptre_idle.png', 3, 0, 0, 0, 32, 32),
             keys.sceptre_attack_cut: get_tiles_from_sheet('items/weapons/sceptre/sceptre_cut_attack.png', 9, 0, 0, 0, 32, 32),
 
             keys.hatchet: get_tiles_from_sheet('items/weapons/hatchet/hatchet.png', 7, 0, 0, 0, 32, 32),
+            keys.hatchet_idle: get_tiles_from_sheet('items/weapons/hatchet/hatchet_idle.png', 3, 0, 0, 0, 32, 32),
             keys.hatchet_attack_cut: get_tiles_from_sheet('items/weapons/hatchet/hatchet_cut_attack.png', 8, 0, 0, 0, 32, 32),
 
             keys.crossbow: get_tiles_from_sheet('items/weapons/crossbow/crossbow.png', 8, 0, 0, 0, 32, 32),
+            keys.crossbow_idle: get_tiles_from_sheet('items/weapons/crossbow/crossbow_idle.png', 3, 0, 0, 0, 32, 32),
             keys.crossbow_attack: get_tiles_from_sheet('items/weapons/crossbow/crossbow_attack.png', 2, 0, 0, 0, 32, 32),
 
             keys.scythe: get_tiles_from_sheet('items/weapons/scythe/scythe.png', 7, 0, 0, 0, 32, 32),
+            keys.scythe_idle: get_tiles_from_sheet('items/weapons/scythe/scythe_idle.png', 3, 0, 0, 0, 32, 32),
             keys.scythe_attack_cut: get_tiles_from_sheet('items/weapons/scythe/scythe_attack.png', 9, 0, 0, 0, 32, 32),
         }
         self.assets.update(Weapons_assets)
@@ -605,12 +610,14 @@ class Graphics_Loader:
     def Asset_Environment_List(self):
         Environment_assets = {
             keys.lava_env: get_tiles_from_sheet('environment/lava.png', 2, 0, 0, 0, 32, 32),
-            keys.shallow_water_env: get_tiles_from_sheet('environment/Water.png', 2, 0, 32, 0, 32, 32),
-            keys.medium_water_env: get_tiles_from_sheet('environment/Water.png', 2, 0, 32, 32, 32, 32),
-            keys.deep_water_env: get_tiles_from_sheet('environment/Water.png', 2, 0, 32, 32, 32, 32),
-            keys.shallow_ice_env: get_tiles_from_sheet('environment/Water.png', 1, 0, 112, 0, 32, 32),
-            keys.medium_ice_env: get_tiles_from_sheet('environment/Water.png', 1, 0, 112, 32, 32, 32),
-            keys.deep_ice_env: get_tiles_from_sheet('environment/Water.png', 1, 0, 112, 32, 32, 32),
+            keys.water_env: get_tiles_from_sheet('environment/Water.png', 2, 0, 64, 0, 32, 32),
+            keys.shallow_water_env: get_tiles_from_sheet('environment/Water.png', 2, 0, 64, 0, 32, 32),
+            keys.medium_water_env: get_tiles_from_sheet('environment/Water.png', 2, 0, 64, 32, 32, 32),
+            keys.deep_water_env: get_tiles_from_sheet('environment/Water.png', 2, 0, 64, 64, 32, 32),
+            keys.ice_env: get_tiles_from_sheet('environment/Water.png', 0, 0, 160, 224, 32, 32),
+            keys.shallow_ice_env: get_tiles_from_sheet('environment/Water.png', 0, 0, 160, 224, 32, 32),
+            keys.medium_ice_env: get_tiles_from_sheet('environment/Water.png', 0, 0, 160, 224, 32, 32),
+            keys.deep_ice_env: get_tiles_from_sheet('environment/Water.png', 0, 0, 160, 224, 32, 32),
         }
         self.assets.update(Environment_assets)
 

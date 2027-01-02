@@ -1,4 +1,3 @@
-# tests/test_logic_update.py
 import pytest
 
 from scripts.game.logic_update import Logic_Update
@@ -6,7 +5,7 @@ from scripts.game.logic_update import Logic_Update
 def test_no_freeze_by_default(mock_game):
     logic_update = Logic_Update(mock_game)
 
-    assert logic_update.freeze_frame == 0
+    assert logic_update.freeze_frame_cooldown_handler.value == 0
     assert logic_update.Update_Freeze_Frame(1 / 60) is True
 
 # A freeze lasts equally long at every frame rate

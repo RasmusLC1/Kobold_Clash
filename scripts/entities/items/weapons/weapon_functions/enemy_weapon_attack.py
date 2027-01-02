@@ -1,11 +1,12 @@
 import random
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 
 class Enemy_Weapon_Attack():
     def __init__(self, game, weapon):
         self.game = game
         self.weapon = weapon
-        self.player_hit_effect_cooldown = 0
+        self.player_hit_effect_cooldown_handler = Cooldown_Handler(0.3)
         
         self.attacking = 0
 
@@ -53,12 +54,10 @@ class Enemy_Weapon_Attack():
     
         # Cooldown function to prevent constant screenshake and freezeframes
     def Update_Player_Hit_Effect_Cooldown(self, delta_time):
-        if not self.player_hit_effect_cooldown > 0:
-            return
-        self.player_hit_effect_cooldown -= delta_time
+        self.player_hit_effect_cooldown_handler.Tick(delta_time)
 
     def Set_player_Hit_Effect(self):
-        if self.player_hit_effect_cooldown > 0:
+        if self.player_hit_effect_cooldown_handler.value > 0:
             return
         
 
@@ -67,7 +66,7 @@ class Enemy_Weapon_Attack():
         self.game.logic_update.Set_Freeze_Frame(damage_freeze)
 
         self.game.camera_update.Set_Screen_Shake(damage_freeze, damage_freeze // 2)
-        self.player_hit_effect_cooldown = 0.3
+        self.player_hit_effect_cooldown_handler.Reset_Cooldown()
         self.game.sound_handler.Play_Sound(keys.player_hit, 0.3)
         self.game.particle_handler.Activate_Particles(random.randint(10, 20), keys.player_particle, self.game.player.rect().center)
 

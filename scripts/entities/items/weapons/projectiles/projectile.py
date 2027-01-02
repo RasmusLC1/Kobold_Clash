@@ -1,14 +1,15 @@
 from scripts.entities.items.weapons.weapon import Weapon
 from scripts.entities.items.weapons.weapon_functions.ranged_damage_handler_weapon import Ranged_Damage_Handler_Weapon
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.frame_rate import Frames
 
 
 class Projectile(Weapon):
     def __init__(self, game, pos, type, damage, speed, range, max_charge_time, weapon_class, effect, shoot_distance, attack_types = ['cut'], size = (32, 32), add_to_tile = True, max_animation = 5, amount=1, max_amount = 20):
         super().__init__(game, pos, type, damage, speed, range, max_charge_time=max_charge_time, weapon_class=weapon_class, effect=effect, attack_types=attack_types, size=size, add_to_tile=add_to_tile, max_animation=max_animation, amount=amount, max_amount=max_amount)
         self.speed = speed
-        self.shoot_speed = 0
-        self.shoot_distance = shoot_distance
+        self.shoot_speed = 0 # Pixels per frame, see frame_rate.py
+        self.shoot_distance = shoot_distance # How many frames it flies
         self.pickup_allowed = True
         self.shoot_distance_holder = shoot_distance
         self.entity_strength = 0
@@ -63,7 +64,7 @@ class Projectile(Weapon):
 
     # Continously updated shooting effect
     def Shoot(self, delta_time):
-        if not self.Update_Shoot_Distance():
+        if not self.Update_Shoot_Distance(delta_time):
             self.Reset_Shot()
             return
 
@@ -71,8 +72,9 @@ class Projectile(Weapon):
             print("ENTIY NOT FOUND", self.type)
             return
 
-        dir_x = self.pos[0] + self.attack_direction[0] * self.shoot_speed
-        dir_y = self.pos[1] + self.attack_direction[1] * self.shoot_speed
+        distance = self.shoot_speed * Frames(delta_time)
+        dir_x = self.pos[0] + self.attack_direction[0] * distance
+        dir_y = self.pos[1] + self.attack_direction[1] * distance
 
         self.Update_Tile(delta_time)
         if not self.Check_Tile((dir_x, dir_y)):
@@ -101,11 +103,11 @@ class Projectile(Weapon):
 
 
 
-    def Update_Shoot_Distance(self):
+    def Update_Shoot_Distance(self, delta_time):
         if not self.shoot_distance:
             return False
         
-        self.shoot_distance = max(0, self.shoot_distance - 1)
+        self.shoot_distance = max(0, self.shoot_distance - Frames(delta_time))
         return True
 
     def Drop_Weapon_After_Shot(self):

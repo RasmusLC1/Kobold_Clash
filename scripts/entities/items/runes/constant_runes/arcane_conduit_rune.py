@@ -6,7 +6,8 @@ class Arcane_Conduit_Rune(Rune):
         super().__init__(game, keys.arcane_conduit_rune, pos, amount, rarity_value)
 
     def Update(self, delta_time):
-        if not self.game.player.effects.arcane_conduit.effect:
+        arcane_conduit = self.game.player.Get_Effect(keys.arcane_conduit)
+        if not arcane_conduit or not arcane_conduit.effect_strength:
             self.game.player.Set_Effect(self.effect, self.power)
         return super().Update(delta_time)        
 

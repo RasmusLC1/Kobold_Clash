@@ -3,6 +3,8 @@ import pygame
 import random
 from scripts.entities.items.weapons.weapon_handler import Weapon_Handler
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
+from scripts.engine.utility.frame_rate import Frames
 from scripts.entities.decoration.shared.shared_registry import Register_Decoration
 
 
@@ -20,7 +22,7 @@ class Boss_Room():
         self.radius = random.randint(4, 6)
         self.level = 1
         self.shrine = None
-        self.distance_cooldown = 0
+        self.distance_cooldown_handler = Cooldown_Handler()
         self.activated = False
         self.saved_data = {}
         self.boss_defeated = False
@@ -64,7 +66,7 @@ class Boss_Room():
 
         if self.boss_defeated:
             return
-        if self.Calculate_Distance():
+        if self.Calculate_Distance(delta_time):
             self.Spawn_Boss()
             self.activated = True
 
@@ -130,16 +132,15 @@ class Boss_Room():
         self.game.item_handler.Spawn_Weapon((self.pos[0] - self.game.tilemap.tile_size, self.pos[1] + self.radius * self.game.tilemap.tile_size - self.game.tilemap.tile_size), keys.torch) # Bottom Left
         self.game.item_handler.Spawn_Weapon((self.pos[0] + self.game.tilemap.tile_size, self.pos[1] + self.radius * self.game.tilemap.tile_size - self.game.tilemap.tile_size), keys.torch) # Bottom Right
 
-    def Calculate_Distance(self):
+    def Calculate_Distance(self, delta_time):
         if self.activated:
             return
         
-        if self.distance_cooldown > 0:
-            self.distance_cooldown -= 1
+        if not self.distance_cooldown_handler.Update_Cooldown(Frames(delta_time)):
             return False
         # Calculate distance and set the cooldown to the distance to avoid computation
         distance = math.sqrt((self.game.player.pos[0] - self.pos[0]) ** 2 + (self.game.player.pos[1] - self.pos[1]) ** 2)        
-        self.distance_cooldown = distance // 10
+        self.distance_cooldown_handler.Set_Cooldown(distance // 10)
         if distance < self.radius * 12:
             return True
         

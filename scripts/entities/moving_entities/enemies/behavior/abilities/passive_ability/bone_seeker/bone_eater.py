@@ -11,4 +11,4 @@ class Bone_Eater(Bone_Seeker):
         self.entity.effects.Set_Effect(keys.healing, self.entity.max_health // 2)
         self.target_bones.Consume()
         self.target_bones = None
-        self.bones_search_cooldown = random.randint(25, 30)
+        self.bones_search_cooldown_handler.Set_Cooldown(random.randint(25, 30))

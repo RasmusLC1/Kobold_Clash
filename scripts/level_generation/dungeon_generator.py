@@ -12,10 +12,6 @@ from scripts.level_generation.loot.rune_spawner import Rune_Spawner
 from scripts.level_generation.dungeon_enum_keys import *
 import os
 
-# TODO:  shrines, entrance and exit, keys 
-
-
-
 class Dungeon_Generator():
     def __init__(self, game) -> None:
         self.game = game
@@ -25,7 +21,6 @@ class Dungeon_Generator():
         self.player_spawn = (20, 20)
         self.offgrid_tiles = []
         self.pathfinding = Pathfinding(game)
-        # TODO: IMPLEMENT MORE TRAPS AND ADD THEM HERE
         self.noise_map = Noise_Map()
         self.level_structure = Level_Structure(game)
         
@@ -38,6 +33,7 @@ class Dungeon_Generator():
         self.Update_Load_Menu(1)
 
         self.game.tilemap.Clear_Tilemap() # Clears tiles and offgrid
+        self.offgrid_tiles = [] # Forget everything from the last map or failed attempt
         self.cellular_automata.Create_Map()
         self.Update_Load_Menu(2)
 
@@ -51,7 +47,6 @@ class Dungeon_Generator():
         self.Update_Load_Menu(3)
 
         # Spawn more loot rooms in lower levels of dungeon
-        # TODO: PROPER LEVEL SYSTEM
         if not Spawn_Loot_Room.Spawn_Loot_Room(self.cellular_automata.map, size_x, size_y, map_id, self.player_spawn, self.Pathfinding_Search, self.offgrid_tiles):
             self.Generate_Map(map_id)
             return

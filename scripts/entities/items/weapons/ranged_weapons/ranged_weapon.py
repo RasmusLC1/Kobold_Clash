@@ -36,7 +36,8 @@ class Ranged_Weapon(Weapon):
 
     def Update_Attack_Animation(self):
         self.sub_type = self.type + '_attack'
-        self.animation = self.animation_handler.attack_animation
+        # The further the bow is drawn, the later the frame
+        self.animation = int(self.attack_animation_max * self.is_charging / self.max_charge_time)
         self.Set_Block_Direction()
         self.Set_Rotation()
         self.Set_Attack_Position()
@@ -58,13 +59,23 @@ class Ranged_Weapon(Weapon):
 
 
     # TODO: Charging the crossbow
-    def Set_Weapon_Charge(self, offset):
+    def Set_Weapon_Charge(self, delta_time, offset):
         print("IMPLEMENT SET WEAPON CHARGE")
         return
+
+    # Follows how long the mouse is held, and plays the sound once after 10 frames
+    def Update_Draw(self):
+        previous = self.is_charging
+        self.is_charging = self.game.mouse.hold_down_left
+        if previous < 10 <= self.is_charging:
+            self.game.sound_handler.Play_Sound(keys.bow_draw, 1)
 
         
     
     def Set_Attack(self):
+        if self.entity and self.entity.category == keys.enemy:
+            return self.Enemy_Shooting()
+
         if not self.ready_to_shoot:
             return
         if not self.Find_Arrow():
@@ -93,7 +104,6 @@ class Ranged_Weapon(Weapon):
             self.is_charging = 0
             self.animation = 0
             self.attack_animation_counter = 0
-            self.animation_handler.Reset_Animation()
             self.arrow = None
 
     def Find_Arrow(self):
@@ -144,10 +154,10 @@ class Ranged_Weapon(Weapon):
         
 
     def Enemy_Shooting(self):
-
+        # The weapon of an enemy does not follow it, so the arrow would start where the enemy spawned
+        self.Move((self.entity.pos[0], self.entity.pos[1]))
         self.is_charging = 120
         self.Spawn_Arrow()
-        self.arrow.Set_Delete_Countdown(0.2)
         self.arrow.pickup_allowed = False
         self.Shoot_Arrow()
         self.Reset_Bow()

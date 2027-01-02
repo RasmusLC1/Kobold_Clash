@@ -14,19 +14,23 @@ NEIGHBOR_OFFSETS = [(-1, 0), (-1, -1), (0, -1), (1, -1), (1, 0), (0, 0), (-1, 1)
 class Tomb_Pressure_Plate(Trap):
     def __init__(self, game, pos):
         super().__init__(game, pos, keys.pressure_plate)
-        self.linked_tombs = []
-        self.Spawn_Tombs()
+        self.linked_tomb_IDs = []
         self.activated = False
+
+    def On_Placed(self):
+        self.Spawn_Tombs()
 
     
     def Save_Data(self):
         super().Save_Data()
         self.saved_data['activated'] = self.activated
+        self.saved_data['linked_tomb_IDs'] = list(self.linked_tomb_IDs)
 
     
     def Load_Data(self, data):
         super().Load_Data(data)
         self.activated = data['activated']
+        self.linked_tomb_IDs = list(data.get('linked_tomb_IDs', [])) # Missing in older saves
 
     def Spawn_Tombs(self):
         pos_scaled = [int(self.pos[0] // TILESIZE), int(self.pos[1] // TILESIZE)]
@@ -41,7 +45,7 @@ class Tomb_Pressure_Plate(Trap):
                 if not tomb:
                     print("SPAWNING TOMB FAILED")
                     continue
-                self.linked_tombs.append(tomb)
+                self.linked_tomb_IDs.append(tomb.ID)
                 tomb_spawned += 1
                 continue
 
@@ -54,13 +58,17 @@ class Tomb_Pressure_Plate(Trap):
         if self.activated or entity.type != keys.player:
             return
         
-        for tomb in self.linked_tombs:
+        # Traps are loaded before decorations, so the tombs are first looked up here
+        for tomb_ID in self.linked_tomb_IDs:
+            tomb = self.game.decoration_handler.Get_Decoration_By_ID(tomb_ID)
+            if not tomb or tomb.type != keys.effigy_tomb:
+                continue
             tomb.Set_Loot_To_Always_Spawn_Enemy()
             tomb.Open()
 
         self.activated = True
         self.game.sound_handler.Play_Sound(keys.pressure_plate, 0.7)
-        self.linked_tombs.clear()
+        self.linked_tomb_IDs.clear()
 
 
             

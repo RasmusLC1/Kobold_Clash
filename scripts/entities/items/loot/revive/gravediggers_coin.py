@@ -22,7 +22,7 @@ class Gravediggers_Coin(Loot):
         
         self.game.particle_handler.Activate_Particles(20, keys.gold_particle, player.pos)
         player.Set_Health(self.revive_health_amount)
-        player.damage_cooldown = 5
+        player.damage_cooldown_handler.Set_Cooldown(5)
         self.game.item_handler.Remove_Item(self, True)
         self.game.inventory.Remove_Item(self)
         

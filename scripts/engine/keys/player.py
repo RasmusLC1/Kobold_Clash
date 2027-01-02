@@ -45,5 +45,3 @@ class Player():
     num_max = "num_max"
 
     cooldown = "cooldown"
-
-    cooldown_max = "cooldown_max"

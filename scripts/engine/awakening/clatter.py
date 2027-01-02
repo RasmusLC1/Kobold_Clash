@@ -13,7 +13,7 @@ class Clatter():
         self.clatter_cooldown_handler = Cooldown_Handler()
 
     def Update(self, delta_time):
-        self.awakening.Update()
+        self.awakening.Update(delta_time)
         self.clatter_cooldown_handler.Tick(delta_time)
 
     # clatter_range is in pixels

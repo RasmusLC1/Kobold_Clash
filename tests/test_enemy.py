@@ -130,7 +130,7 @@ def test_add_to_pathfinding_queue_locks_target_and_swaps_queues(mock_game, mock_
 
 def test_update_pathfinding_queue_pops_and_evaluates_if_cooldown_clear(mock_game, mock_enemy):
     handler = Enemy_Pathfinding_Handler(mock_game)
-    handler.pathfinding_queue_cooldown = 0.0
+    handler.pathfinding_queue_cooldown_handler.value = 0.0
     handler.pathfinding_queue.append(mock_enemy)
 
     mock_game.enemy_handler.enemies = [mock_enemy]
@@ -139,7 +139,7 @@ def test_update_pathfinding_queue_pops_and_evaluates_if_cooldown_clear(mock_game
 
     assert len(handler.pathfinding_queue) == 0
     mock_enemy.Find_New_Path.assert_called_once()
-    assert handler.pathfinding_queue_cooldown == 0.5
+    assert handler.pathfinding_queue_cooldown_handler.value == 0.5
 
 
 def test_sort_pathfinding_queue_by_player_distance(mock_game):
@@ -280,7 +280,7 @@ def test_add_to_pathfinding_queue_deduplicates_existing_requests(mock_game, mock
 
 def test_update_pathfinding_queue_drops_dead_or_deleted_enemies(mock_game, mock_enemy):
     handler = Enemy_Pathfinding_Handler(mock_game)
-    handler.pathfinding_queue_cooldown = 0.0
+    handler.pathfinding_queue_cooldown_handler.value = 0.0
     handler.pathfinding_queue.append(mock_enemy)
 
     mock_game.enemy_handler.enemies = []
@@ -368,7 +368,7 @@ def test_echo_location_player_perfectly_still(mock_game_and_entity):
 
     # Must use keyboard_handler — that is what EchoLocationDistanceCheck._Check_Keyboard_Input reads
     game.keyboard_handler.is_key_pressed.return_value = False
-    handler.player_distance_strategy.echo_linger_timer = 0.0
+    handler.player_distance_strategy.echo_linger_cooldown_handler.value = 0.0
     entity.distance_to_player = 200.0
 
     assert handler.Check_Player_Distance(max_distance=300, delta_time=0.2) is False
@@ -419,12 +419,12 @@ def test_echo_location_linger_timer_keeps_detection_after_player_stops(mock_game
     handler.Set_Player_Distance(keys.echo_location)
 
     game.keyboard_handler.is_key_pressed.return_value = False  # Player now still
-    handler.player_distance_strategy.echo_linger_timer = 3.0   # But linger window active
+    handler.player_distance_strategy.echo_linger_cooldown_handler.value = 3.0   # But linger window active
     entity.distance_to_player = 200.0
 
     assert handler.Check_Player_Distance(max_distance=300, delta_time=0.2) is True
     # Timer should have ticked down by delta_time
-    assert handler.player_distance_strategy.echo_linger_timer == pytest.approx(2.8)
+    assert handler.player_distance_strategy.echo_linger_cooldown_handler.value == pytest.approx(2.8)
 
 
 def test_echo_location_linger_timer_expires_and_loses_detection(mock_game_and_entity):
@@ -434,7 +434,7 @@ def test_echo_location_linger_timer_expires_and_loses_detection(mock_game_and_en
     handler.Set_Player_Distance(keys.echo_location)
 
     game.keyboard_handler.is_key_pressed.return_value = False
-    handler.player_distance_strategy.echo_linger_timer = 0.0  # Already expired
+    handler.player_distance_strategy.echo_linger_cooldown_handler.value = 0.0  # Already expired
     entity.distance_to_player = 200.0
 
     assert handler.Check_Player_Distance(max_distance=300, delta_time=0.2) is False

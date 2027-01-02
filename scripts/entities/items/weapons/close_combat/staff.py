@@ -6,10 +6,19 @@ from scripts.entities.items.weapons.magic_attacks.vampiric.soul_reap_shooter imp
 from scripts.engine.keys.keys import keys
 import random
 
+# Staff type : what it shoots and the damage of each projectile
+STAFF_TYPES = {
+    keys.electric_staff: (Electric_Shooter, 10),
+    keys.fire_staff: (Flame_Thrower, 5),
+    keys.frozen_staff: (Ice_Shooter, 10),
+    keys.vampiric_staff: (Soul_Reap_Shooter, 20),
+}
+
 class Staff(Weapon):
     def __init__(self, game, pos):
-        super().__init__(game, pos, keys.staff, 2, 4, 7, 50, 'two_handed_melee', keys.blunt)
-        self.Set_Random_Type(game)
+        type = random.choice(list(STAFF_TYPES))
+        super().__init__(game, pos, type, 2, 4, 7, 50, 'two_handed_melee', keys.blunt)
+        self.Set_Shooter()
 
         self.cooldown = 0
         self.max_cooldown = 10
@@ -17,8 +26,18 @@ class Staff(Weapon):
 
     def Load_Data(self, data):
         super().Load_Data(data)
-        self.Set_Type(self.game)
+        self.Set_Shooter()
 
+    def Set_Shooter(self):
+        shooter_class, self.particle_damage = STAFF_TYPES[self.sub_type]
+        self.shooter = shooter_class(self.game, self.entity)
+
+    # Enemies cast the spell with their normal attack
+    def Set_Attack(self):
+        result = super().Set_Attack()
+        if self.entity and self.entity.category == keys.enemy:
+            self.shooter.Shoot_Once(self.entity, self.particle_damage)
+        return result
 
 
     # Handle special attack charge
@@ -56,39 +75,3 @@ class Staff(Weapon):
     
     def Set_Cooldown(self):
         self.cooldown = self.max_cooldown
-
-    def Set_Random_Type(self, game):
-        if hasattr(self, 'sub_type'):
-            return
-        types = {
-            keys.electric_staff: Electric_Shooter,
-            keys.fire_staff: Flame_Thrower,
-            keys.frozen_staff: Ice_Shooter,
-            keys.vampiric_staff: Soul_Reap_Shooter,
-        }
-        self.sub_type, shooter_class = random.choice(list(types.items()))
-        self.type = self.sub_type
-        self.shooter = shooter_class(game, self.entity)
-        self.Set_Particle_Damage()
-
-
-    def Set_Type(self, game):
-        types = {
-            keys.electric_staff: Electric_Shooter,
-            keys.fire_staff: Flame_Thrower,
-            keys.frozen_staff: Ice_Shooter,
-            keys.vampiric_staff: Soul_Reap_Shooter,
-        }
-
-        shooter_class = types.get(self.sub_type)
-        self.shooter = shooter_class(game, self.entity)
-        self.Set_Particle_Damage()        
-
-    def Set_Particle_Damage(self):
-        particle_damge = {
-            keys.electric_staff: 15,
-            keys.fire_staff: 5,
-            keys.frozen_staff: 20,
-            keys.vampiric_staff: 20,
-        }
-        self.particle_damage = particle_damge.get(self.sub_type)

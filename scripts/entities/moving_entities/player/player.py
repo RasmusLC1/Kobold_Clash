@@ -4,6 +4,8 @@ from scripts.entities.moving_entities.player.player_weapon import Player_Weapon_
 from scripts.entities.moving_entities.player.player_movement import Player_Movement
 from scripts.entities.moving_entities.player.player_animation_handler import Player_Animation_Handler
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
+from scripts.engine.utility.frame_rate import Frames
 from scripts.entities.items.weapons.projectiles.bombs.bomb_launcher import Bomb_Launcher
 
 import random
@@ -18,18 +20,17 @@ class Player(Moving_Entity):
     def __init__(self, game, pos, size, health, strength, max_speed, agility, intelligence, stamina):
         super().__init__(game, keys.player, keys.player, pos, size, health, strength, max_speed, agility, intelligence, stamina, keys.player)
  
-        self.bow_cooldown = 0
         self.souls = 500
         self.souls_to_remove = 0
+        self.soul_drain = 0 # Part of a soul that is left over from the last frame
         self.nearby_chests = []
         self.view_direction = (0,0)
 
-        self.light_cooldown = 0
         self.default_light_level = 6
         
         self.light_source = self.game.light_handler.Add_Light(self.pos, self.default_light_level, self.tile)
         self.game.light_handler.Initialise_Light_Level(self.tile)
-        self.player_particle_cooldown = 0
+        self.player_particle_cooldown_handler = Cooldown_Handler()
         self.last_shrine_visited = None # Position of the shrine, used for teleporting
         self.luck = 10 # player luck, can be upgraded from 0 -> 10
         self.rune_power = 0
@@ -64,7 +65,7 @@ class Player(Moving_Entity):
         super().Update(tilemap, delta_time, movement=movement)
 
         self.Mouse_Handler()
-        self.movement_handler.Update()
+        self.movement_handler.Update(delta_time)
 
         
         self.Update_Light()
@@ -72,7 +73,7 @@ class Player(Moving_Entity):
 
         self.weapon_handler.Update(delta_time, offset)
 
-        self.Update_Souls_To_Remove()
+        self.Update_Souls_To_Remove(delta_time)
         self.Spawn_Particles(delta_time)
         self.tile.distance_to_player
 
@@ -110,13 +111,20 @@ class Player(Moving_Entity):
     def Set_Arcane_Conduit(self, amount):
         self.arcane_conduit = amount
 
-    def Update_Souls_To_Remove(self):
+    def Update_Souls_To_Remove(self, delta_time):
         if not self.souls_to_remove:
+            self.soul_drain = 0
             return
         
-        self.souls_to_remove = max(0, self.souls_to_remove - 1)
-        self.souls = max(0, self.souls - 1)
-        self.game.particle_handler.Activate_Particles(1, keys.soul_particle, self.rect().center, time = random.uniform(1.5, 2))
+        # Souls are whole numbers, so save the remainder for the next frame
+        self.soul_drain += Frames(delta_time)
+        amount = min(int(self.soul_drain), self.souls_to_remove)
+        self.soul_drain -= amount
+
+        self.souls_to_remove -= amount
+        self.souls = max(0, self.souls - amount)
+        for _ in range(amount):
+            self.game.particle_handler.Activate_Particles(1, keys.soul_particle, self.rect().center, time = random.uniform(1.5, 2))
 
 
     def Entity_Collision_Detection(self):
@@ -177,7 +185,7 @@ class Player(Moving_Entity):
 
     # Interface function to call the actual inventory function
     def Pay_Gold(self, amount):
-        return self.game.inventory.item_inventory.Pay_Gold(amount)
+        return self.game.inventory.Pay_Gold(amount)
 
     # Set luck, called by luck effect, minimum value of 1
     def Update_Luck(self, amount):
@@ -189,7 +197,7 @@ class Player(Moving_Entity):
     def Check_If_Dead(self):
         # Check if the player can be revived
         if self.health <= 0:
-            if self.game.inventory.item_inventory.Revive():
+            if self.game.inventory.Revive():
                 return False
         if not super().Check_If_Dead():
             return False
@@ -210,13 +218,10 @@ class Player(Moving_Entity):
 
     # Spawn player particles at random intervals
     def Spawn_Particles(self, delta_time):
-        if not self.player_particle_cooldown:
-            self.player_particle_cooldown = random.uniform(0.3, 0.5)
-            self.game.particle_handler.Activate_Particles(random.randint(1, 3), keys.player_particle, self.rect().center)
-
+        if not self.player_particle_cooldown_handler.Update_Cooldown(delta_time):
             return
-        self.player_particle_cooldown -= delta_time
-        return
+        self.player_particle_cooldown_handler.Set_Cooldown(random.uniform(0.3, 0.5))
+        self.game.particle_handler.Activate_Particles(random.randint(1, 3), keys.player_particle, self.rect().center)
 
     def Get_Animation(self):
         return self.animation_handler.Get_Action()

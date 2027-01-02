@@ -493,30 +493,16 @@ class Tilemap:
 
 
     def Get_Random_Tile_With_Path_Tile(self, target_tile):
-        tiles = []
-        for tile in self.tiles_not_touching_wall.values():
-            if tile.type != keys.floor:
-                continue
+        pathfinding = self.game.pathfinding
+        start = pathfinding.Nearest_Open_Tile(target_tile.pos, pathfinding.maps[keys.standard])
+        if not start:
+            return None
 
-            tiles.append(tile)
-        tile_found = False
-        random_tile = None
-        fail = 0
-        while not tile_found:
-            random_tile = random.choice(tiles)
-            tile_pos = (random_tile.pos[0] - self.game.pathfinding.min_x, random_tile.pos[1] - self.game.pathfinding.min_y)
-            target_tile_pos = (target_tile.pos[0] - self.game.pathfinding.min_x, target_tile.pos[1] - self.game.pathfinding.min_y)
-            path = self.game.pathfinding.pathfinding_search([tile_pos[0], tile_pos[1]], [target_tile_pos[0], target_tile_pos[1]])
-            if path:
-                tile_found = True
-                break
+        reachable = pathfinding.Flood_Reachable(start)
+        tiles = [tile for tile in self.tiles_not_touching_wall.values()
+                if tile.type == keys.floor and tuple(tile.pos) in reachable]
+        return random.choice(tiles) if tiles else None
 
-            fail += 1
-
-            if fail > 40:
-                return None
-        return random_tile
-    
     def Clear_Tilemap(self):
         self.tilemap.clear()
         self.offgrid_tiles.clear()

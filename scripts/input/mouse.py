@@ -1,5 +1,6 @@
 import pygame
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.frame_rate import Frames
 
 class Mouse_Handler:
     def __init__(self, game):
@@ -10,21 +11,13 @@ class Mouse_Handler:
         self.mpos = (0, 0)  # Mouse position with offset
         self.player_mouse = (0, 0)  # Mouse position without offset
         self.menu_mouse = (0, 0) # Mouse without renderscale
-        self.hold_down_left = 0  # Left mouse button hold down time in ticks
-        self.hold_down_right = 0  # Right mouse button hold down time in ticks
-        self.time_since_last_click = 0  # Check the time since last click
-        self.double_click = 0  # Timer to signal double clicking
-        self.single_click_delay = 0  # Single click timer
-        self.inventory_clicked = 0 # Check if the inventory has been clicked
-        
-        
+        self.hold_down_left = 0  # Left mouse button hold down time in frames
+        self.hold_down_right = 0  # Right mouse button hold down time in frames
 
     # Mouse inputs that need to be updated for each frame
-    def Mouse_Update(self):
-        self.Double_Click_Timer()
-        self.Decrement_Inventory_Clicked()
-        self.Hold_Down_Left()
-        self.Hold_Down_Right()
+    def Mouse_Update(self, delta_time):
+        self.Hold_Down_Left(delta_time)
+        self.Hold_Down_Right(delta_time)
         self.Player_Mouse_Update()
 
 
@@ -36,9 +29,6 @@ class Mouse_Handler:
             if key_press.button == 1:  # Check for left click (button 1)
                 self.left_click = True
                 self.Set_Click_Pos(self.game.window.To_Display(key_press.pos))
-                if self.time_since_last_click:
-                    self.double_click = 20
-                self.time_since_last_click = 20
 
             if key_press.button == 3:  # Check for right click (button 3)
                 self.right_click = True
@@ -48,8 +38,6 @@ class Mouse_Handler:
             self.Set_Click_Pos((-999, -999))
             if key_press.button == 1:  # Check for left click (button 1)
                 self.left_click = False
-                if not self.single_click_delay:
-                    self.single_click_delay = 5  # Start the single click delay
 
             if key_press.button == 3:  # Check for right click (button 3)
                 self.right_click = False
@@ -61,34 +49,19 @@ class Mouse_Handler:
 
 
     # Hold down left click timers
-    def Hold_Down_Left(self):
+    def Hold_Down_Left(self, delta_time):
         if self.left_click:
-            self.hold_down_left += 1
+            self.hold_down_left += Frames(delta_time)
         elif not self.left_click and self.hold_down_left:
             self.hold_down_left = 0
 
     # Hold down right click timers
-    def Hold_Down_Right(self):
+    def Hold_Down_Right(self, delta_time):
         if self.right_click:
-            self.hold_down_right += 1
+            self.hold_down_right += Frames(delta_time)
         elif not self.right_click and self.hold_down_right:
             self.hold_down_right = 0
 
-    # Handle the double click timers
-    def Double_Click_Timer(self):
-        if self.time_since_last_click:
-            self.time_since_last_click -= 1
-        if self.double_click:
-            self.double_click -= 1
-        if self.single_click_delay:
-            self.single_click_delay -= 1
-
-    # Rest double click logic
-    def Reset_Double_Click(self):
-        self.time_since_last_click = 0  
-        self.double_click = 0  
-        self.single_click_delay = 0  
-        
     # Update the mouse position when left clicking
     def Mpos_Update(self, offset = (0,0)):
         mouse_pos = self.game.window.To_Display(pygame.mouse.get_pos())
@@ -109,15 +82,6 @@ class Mouse_Handler:
 
     def Set_Click_Pos(self, pos):
         self.click_pos = pos
-
-    # Reduce inventory clicked time
-    def Decrement_Inventory_Clicked(self):
-        if self.inventory_clicked:
-            self.inventory_clicked -= 1
-
-    # Start a timer if 
-    def Set_Inventory_Clicked(self, timer):
-        self.inventory_clicked = timer
 
     # Click collision
     def rect_click(self):

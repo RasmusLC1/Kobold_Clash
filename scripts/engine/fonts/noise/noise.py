@@ -1,4 +1,5 @@
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.frame_rate import Frames
 import random
 
 class Noise():
@@ -14,9 +15,9 @@ class Noise():
         variant = random.randint(0, 2)
         self.image = self.sprite[variant]
 
-    def Update(self):
-        self.timer -= 1
-        self.pos[1] -= 0.2
+    def Update(self, delta_time):
+        self.timer = max(0, self.timer - Frames(delta_time))
+        self.pos[1] -= 0.2 * Frames(delta_time)
 
         if not self.timer:
             return False
@@ -25,5 +26,5 @@ class Noise():
 
     def Render(self, surf, offset):
         if self.timer < 60: 
-            self.image.set_alpha(self.timer * 2)
+            self.image.set_alpha(int(self.timer * 2))
         surf.blit(self.image, (self.pos[0] - offset[0], self.pos[1] - offset[1]))

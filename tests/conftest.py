@@ -1,4 +1,6 @@
 # tests/conftest.py
+import functools
+
 import pytest
 import pygame
 from unittest.mock import MagicMock
@@ -7,6 +9,11 @@ from unittest.mock import MagicMock
 import os
 os.environ["SDL_VIDEODRIVER"] = "dummy"
 os.environ["SDL_AUDIODRIVER"] = "dummy"
+
+# Load each sound once and keep it for the whole session. Every Game loads its own sounds, and
+# SDL_mixer can crash if an old Game is garbage collected while one of its sounds is playing:
+# it reads the sound once more after pygame has freed it on the audio thread.
+pygame.mixer.Sound = functools.cache(pygame.mixer.Sound)
 
 @pytest.fixture(scope="session", autouse=True)
 def init_pygame():

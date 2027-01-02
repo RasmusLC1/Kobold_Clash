@@ -1,7 +1,12 @@
 import pygame
 import random
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.frame_rate import Frames
 
+
+# Lengths in frames, see frame_rate.py
+DASH_LENGTH = 60
+DASH_MOVEMENT_END = 50 # The player moves until the dash has this many frames left
 
 class Player_Movement():
     def __init__(self, game, player) -> None:
@@ -15,17 +20,17 @@ class Player_Movement():
         self.stamina = 0
 
     
-    def Update(self):
-        self.Update_Stamina()
-        self.Dashing_Update()
-        self.Back_Step_Update()
-        self.Roll_Forward_Update()
+    def Update(self, delta_time):
+        self.Update_Stamina(delta_time)
+        self.Dashing_Update(delta_time)
+        self.Back_Step_Update(delta_time)
+        self.Roll_Forward_Update(delta_time)
         self.Check_Keyboard_input()
 
-    def Update_Stamina(self):
+    def Update_Stamina(self, delta_time):
         if self.stamina <= 0:
             return
-        self.stamina = max(0, self.stamina - 1)
+        self.stamina = max(0, self.stamina - Frames(delta_time))
 
     def Set_Stamina(self, value):
         self.stamina = value
@@ -46,12 +51,12 @@ class Player_Movement():
         self.back_step = 20
         self.Set_Stamina(60)
 
-    def Back_Step_Update(self):
+    def Back_Step_Update(self, delta_time):
         if not self.back_step:
             return
         
         self.player.effects.Set_Effect("player_movement_invunerable", 1)
-        self.back_step = max(0, self.back_step - 1)
+        self.back_step = max(0, self.back_step - Frames(delta_time))
         if self.back_step < 15:
             return
         if self.back_step_direction[0] and self.back_step_direction[1]:
@@ -71,12 +76,12 @@ class Player_Movement():
         self.roll_forward = 30
         self.Set_Stamina(120)
 
-    def Roll_Forward_Update(self):
+    def Roll_Forward_Update(self, delta_time):
         if not self.roll_forward:
             return
         
         self.player.effects.Set_Effect("player_movement_invunerable", 1)
-        self.roll_forward = max(0, self.roll_forward - 1)
+        self.roll_forward = max(0, self.roll_forward - Frames(delta_time))
         if self.roll_forward < 20:
             return
         
@@ -90,23 +95,20 @@ class Player_Movement():
             self.player.velocity[0] = self.roll_direction[0] * 2000
             self.player.velocity[1] = self.roll_direction[1] * 2000
 
-    def Dashing_Update(self, offset=(0, 0)):
+    def Dashing_Update(self, delta_time):
         if not self.dashing:
             return
         
         self.player.effects.Set_Effect("player_movement_invunerable", 1)
 
+        previous = self.dashing
+        self.dashing = max(0, self.dashing - Frames(delta_time))
 
-        if abs(self.dashing) in {60, 50}:
-            for i in range(30):
-                
-                self.game.particle_handler.Activate_Particles(1, keys.dash_particle, self.player.rect().center, random.uniform(0.5, 1))
+        # Burst of particles where the movement starts and ends
+        if previous == DASH_LENGTH or previous > DASH_MOVEMENT_END >= self.dashing:
+            self.Spawn_Dash_Particles(30)
 
-        if self.dashing > 0:
-            self.dashing = max(0, self.dashing - 1)
-
-
-        if self.dashing > 50:
+        if self.dashing > DASH_MOVEMENT_END:
             if self.player.attack_direction.length() > 0:
                 # Temporarily set friction to zero to avoid deceleration during dash
                 self.player.friction = 1
@@ -117,18 +119,16 @@ class Player_Movement():
                 self.player.velocity[0] = self.player.attack_direction[0] * self.dashing * 10000
                 self.player.velocity[1] = self.player.attack_direction[1] * self.dashing * 10000
 
-                if abs(self.dashing) == 51:
-                    
-                    self.player.velocity[0] *= 0.1
-                    self.player.velocity[1] *= 0.1
+                self.Spawn_Dash_Particles(max(1, round(Frames(delta_time))))
 
-                self.game.particle_handler.Activate_Particles(1, keys.dash_particle, self.player.rect().center, random.uniform(0.5, 1))
-
+    def Spawn_Dash_Particles(self, amount):
+        for _ in range(amount):
+            self.game.particle_handler.Activate_Particles(1, keys.dash_particle, self.player.rect().center, random.uniform(0.5, 1))
 
     def Dash(self, offset=(0, 0)):
         if not self.dashing:
             self.player.Attack_Direction_Handler()
-            self.dashing = 60
+            self.dashing = DASH_LENGTH
             return True
         
         return False

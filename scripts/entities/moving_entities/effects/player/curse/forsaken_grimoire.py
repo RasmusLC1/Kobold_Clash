@@ -7,7 +7,7 @@ from ..player_registry import register_effect
 class Forsaken_Grimoire(Effect):
     def __init__(self, entity):
         description = 'Improves runes\nbut reduces strength'
-        super().__init__(entity, keys.blood_tomb, 0, 0, (2, 3), description)
+        super().__init__(entity, keys.forsaken_grimoire, 0, 0, (2, 3), description)
 
 
     def Update_Effect(self, delta_time):
@@ -18,7 +18,7 @@ class Forsaken_Grimoire(Effect):
         self.entity.Update_Rune_Power(self.effect_strength) 
 
         if self.update_trigged:
-            self.entity.game.inventory.rune_inventory.Set_Descriptions()
+            self.entity.game.inventory.Set_Rune_Descriptions()
 
 
         return True

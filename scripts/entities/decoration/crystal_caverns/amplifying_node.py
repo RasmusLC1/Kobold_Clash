@@ -41,7 +41,6 @@ class Amplifying_Node(Decoration):
         self.applied_strength = self.effect_strength
         self.game.player.Set_Effect(keys.power, self.applied_strength, True)
 
-    # TODO: ENSURE THIS IS CALLED EVEN IF PLAYER TELEPORTS AWAY
     def Remove_Amplification(self) -> None:
         if not self.player_in_range:
             return

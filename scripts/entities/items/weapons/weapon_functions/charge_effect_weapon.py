@@ -1,4 +1,5 @@
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.frame_rate import Frames
 
 # Responsible for showing the special attack charge of the weapon
 class Charge_Effect_Weapon():
@@ -28,7 +29,7 @@ class Charge_Effect_Weapon():
     
     def Charge_Effect_Update(self):
         if self.charge_effect_cooldown < self.charge_effect_cooldown_max:
-            self.charge_effect_cooldown += 1
+            self.charge_effect_cooldown += Frames(self.game.delta_time)
             return
         
         self.charge_effect_cooldown = 0

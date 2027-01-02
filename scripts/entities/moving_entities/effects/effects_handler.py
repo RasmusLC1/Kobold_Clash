@@ -33,6 +33,10 @@ class Status_Effect_Handler:
             except Exception as e:
                 print(f"Error loading {effect_id}: {e}")
 
+    # Subclasses can add their own registries
+    def Find_Effect_Class(self, effect_name):
+        return registry.EFFECT_REGISTRY.get(effect_name)
+
     # Retrieve the entire effect class / instance
     def Get_Effect(self, effect_name):
         # Initial check if it's already instantiated
@@ -40,7 +44,7 @@ class Status_Effect_Handler:
             return self.instantiated_effects[effect_name]
         
         # Look up effect class dynamically from the registry module
-        effect_class = registry.EFFECT_REGISTRY.get(effect_name)
+        effect_class = self.Find_Effect_Class(effect_name)
 
         # Check if effect exists, prevents unmapped triggers
         if not effect_class:
@@ -63,7 +67,7 @@ class Status_Effect_Handler:
     
     # Dynamic access fallback
     def __getattr__(self, name):
-        if name not in registry.EFFECT_REGISTRY:
+        if not self.Find_Effect_Class(name):
             raise AttributeError(f"'{type(self).__name__}' has no attribute '{name}'")
         
         effect = self.Get_Effect(name)

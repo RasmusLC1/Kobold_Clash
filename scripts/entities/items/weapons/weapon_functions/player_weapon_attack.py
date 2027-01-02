@@ -1,5 +1,6 @@
 import pygame
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 
 class Player_Weapon_Attack():
     def __init__(self, game, weapon):
@@ -14,7 +15,7 @@ class Player_Weapon_Attack():
         self.nearby_enemies = [] # Nearby enemies that the weapon can interact with
         self.nearby_decoration = [] # Nearby decoration that the weapon can interact with
         self.player = self.game.player
-        self.enemy_hit_effect_cooldown = 0
+        self.enemy_hit_effect_cooldown_handler = Cooldown_Handler(1)
         self.active = False
 
     # Update the attack logic
@@ -123,16 +124,14 @@ class Player_Weapon_Attack():
         
     # Cooldown function to prevent constant screenshake and freezeframes
     def Update_Enemy_Hit_Effect_Cooldown(self, delta_time):
-        if not self.enemy_hit_effect_cooldown:
-            return
-        self.enemy_hit_effect_cooldown -= delta_time
+        self.enemy_hit_effect_cooldown_handler.Tick(delta_time)
 
     def Set_Attacking(self):
         self.attacking = max(0.1, 2 - (self.weapon.speed + self.player.agility) / 10)
         self.player.Set_Attack_Speed(self.attacking)
 
     def Set_Enemy_Hit_Effect(self):
-        if self.enemy_hit_effect_cooldown > 0:
+        if self.enemy_hit_effect_cooldown_handler.value > 0:
             return
         
 
@@ -141,6 +140,6 @@ class Player_Weapon_Attack():
         self.game.logic_update.Set_Freeze_Frame(damage_freeze)
 
         self.game.camera_update.Set_Screen_Shake(damage_freeze, damage_freeze // 2)
-        self.enemy_hit_effect_cooldown = 1
+        self.enemy_hit_effect_cooldown_handler.Reset_Cooldown()
         self.game.sound_handler.Play_Sound(keys.enemy_hit, 0.3)
 

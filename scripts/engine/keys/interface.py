@@ -2,18 +2,16 @@ class Interface():
 # Inventory Assets
     
     sword_shield = "sword_shield"
-
     
     duel_wield = "duel_wield"
-
     
     bow_arrow = "bow_arrow"
-
     
     left_right = "left_right"
 
-    
     rune_background = "rune_background"
+
+    inventory_full = "inventory_full" 
 
  
 # FONTS

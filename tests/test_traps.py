@@ -1,4 +1,3 @@
-# tests/test_traps.py
 import os
 from collections import deque
 from unittest.mock import MagicMock, Mock, patch
@@ -209,7 +208,7 @@ class TestTombPressurePlate:
         mock_game.decoration_handler.Decoration_Spawner.return_value = mock_tomb
 
         plate = Tomb_Pressure_Plate(mock_game, (320, 320))
-        plate.linked_tombs = []
+        plate.linked_tomb_IDs = []
         
         player = mock_entity(entity_type=keys.player)
         plate.Apply_Entity_Effect(player)
@@ -337,7 +336,7 @@ class TestUnstableCrystal:
     @staticmethod
     def place(entity, x, y):
         entity.rect.return_value = pygame.Rect(x, y, 32, 32)
-        entity.Get_Effect.return_value = None
+        entity.Get_Effect_Strength.return_value = 0
         return entity
 
     # The crystal is at (100, 100) and 32 pixels wide, its trigger reaches 10 pixels past each side

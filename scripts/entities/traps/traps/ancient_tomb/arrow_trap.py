@@ -13,10 +13,12 @@ class Arrow_Trap(Trap):
         self.attack_direction = (0, 0)
         self.Find_Direction()
         self.arrows = []
-        self.Spawn_Arrows()
         self.next_available_arrow = 0
         if self.tile:
             self.tile.Set_Physics(True)
+
+    def On_Placed(self):
+        self.Spawn_Arrows()
 
     def Save_Data(self):
         super().Save_Data()
@@ -36,7 +38,8 @@ class Arrow_Trap(Trap):
             arrow = item_handler.Find_Item(arrow_id)
             if not arrow:
                 arrow = item_handler.Spawn_Arrow_For_Trap((-999,-999))
-            
+
+            arrow.pickup_allowed = False # Not saved by the arrow
             self.arrows.append(arrow)
 
     def Spawn_Arrows(self):

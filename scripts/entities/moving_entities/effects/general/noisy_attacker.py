@@ -6,7 +6,7 @@ from ..registry import register_effect
 class Noisy_Attacker(Effect):
     def __init__(self, entity):
         description = 'Generate noise\non attack'
-        super().__init__(entity, "increase_strength", 0, 0, (2, 3), description)
+        super().__init__(entity, keys.noisy_attacker, 0, 0, (2, 3), description)
     
     # Replace
     def Damage_Dealt(self, damage):

@@ -9,10 +9,10 @@ CLATTER_RANGE = 500
 DEFAULT_TRIGGER_RADIUS = 10  # Pixels padded around each side of the crystal
 
 # Mimics a normal light crystal but explodes if you get to close
-@register_trap(keys.unstable_crystal, 10.1)
+@register_trap(keys.unstable_crystal, 0.1)
 class Unstable_Crystal(Trap):
     def __init__(self, game, pos):
-        self.damage = 5
+        self.damage = 2
         self.center = pos
         version = random.randint(1, 5)
         rendered_image = str(keys.glowing_crystal) + '_' + str(version)
@@ -53,7 +53,7 @@ class Unstable_Crystal(Trap):
 
     def _Twitch(self, nearby_entities):
         for entity in nearby_entities:
-            if entity.Get_Effect(keys.silence): # Silent player does not disrupt crystal
+            if entity.Get_Effect_Strength(keys.silence): # Silent player does not disrupt crystal
                 continue
             if not entity.rect().colliderect(self.warning_rect()):
                 continue

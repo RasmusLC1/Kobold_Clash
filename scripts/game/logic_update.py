@@ -1,14 +1,14 @@
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
+from scripts.engine.utility.frame_rate import FRAME_RATE
 import pygame
-
-FREEZE_FRAME_RATE = 144 # Freeze lengths are given in frames at this frame rate
 
 class Logic_Update():
     def __init__(self, game) -> None:
         self.game = game
         self.game.total_time = 0
 
-        self.freeze_frame = 0 # Seconds left, used to freeze the game temporarily during attacks
+        self.freeze_frame_cooldown_handler = Cooldown_Handler() # Seconds left, used to freeze the game temporarily during attacks
 
 
     def Update(self, delta_time):
@@ -36,9 +36,9 @@ class Logic_Update():
           self.game.ray_caster.Update(delta_time)
           self.game.clatter.Update(delta_time)
 
-          self.game.mouse.Mouse_Update()
+          self.game.mouse.Mouse_Update(delta_time)
           self.game.text_box_handler.Update(delta_time)
-          self.game.noise_handler.Update()
+          self.game.noise_handler.Update(delta_time)
 
           self.game.ui_handler.Update(delta_time)
 
@@ -46,14 +46,14 @@ class Logic_Update():
 
 
     def Update_Freeze_Frame(self, delta_time):
-         if not self.freeze_frame:
+         if self.freeze_frame_cooldown_handler.value <= 0:
               return True
-         self.freeze_frame = max(0, self.freeze_frame - delta_time)
+         self.freeze_frame_cooldown_handler.Tick(delta_time)
          return False
 
 
     def Set_Freeze_Frame(self, frames):
-         self.freeze_frame = frames / FREEZE_FRAME_RATE
+         self.freeze_frame_cooldown_handler.Set_Cooldown(frames / FRAME_RATE)
 
             
     def Check_Keyboard_Input(self):

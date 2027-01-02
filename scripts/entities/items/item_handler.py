@@ -4,6 +4,7 @@ from scripts.entities.items.loot.loot_handler import Loot_Handler
 from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 import pygame
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.frame_rate import Frames
 
 
 class Item_Handler():
@@ -172,19 +173,29 @@ class Item_Handler():
     def Throw_Projectile(self, item, delta_time):
         if not item.is_projectile:
             return
+        # Move in small steps, so it can't fly past an enemy when the frame rate is low
+        steps = max(1, round(Frames(delta_time)))
+        for _ in range(steps):
+            if not self.Move_Projectile(item, delta_time / steps):
+                return
+
+    # Returns False once the projectile does not fly anymore
+    def Move_Projectile(self, item, delta_time):
         if not item.special_attack:
             
             if not item.entity:
-                return
+                return False
             if item.shoot_speed and item.entity.category == keys.enemy and not item.delete_countdown:
                 item.Set_Delete_Countdown(0.2)
-                return
+                return False
         try:
             if not item in self.items:
-                return
+                return False
             item.Shoot(delta_time)
+            return True
         except Exception as e:
             print(f"Item is not throwable {e}", item.type, item.entity, item.tile)
+            return False
 
     def Check_Keyboard_Input(self):
         if self.game.keyboard_handler.is_key_pressed(pygame.K_e):
@@ -214,19 +225,14 @@ class Item_Handler():
         for item in nearby_items:
             if item.type == 'torch':
                 continue
+            # Weapons held by enemies, and spells and arrows in flight
+            if item.picked_up or getattr(item, 'entity', None):
+                continue
             item.Pick_Up()
         return True
 
     def Reset_Nearby_Items_Cooldown(self):
         self.nearby_item_cooldown_handler.Set_Cooldown(0.001)
-
-    def Update_Nearby_Items_Cooldown(self, delta_time):
-        if self.nearby_item_cooldown:
-            self.nearby_item_cooldown = max(0, self.nearby_item_cooldown - delta_time)
-            return False
-        self.nearby_item_cooldown = 0.5
-        return True
-
 
     def Find_Items_In_Inventory(self, index):
         for item in self.items:

@@ -1,6 +1,7 @@
 from scripts.entities.moving_entities.enemies.behavior.abilities.passive_ability.passive_ability import Passive_Ability
 from scripts.entities.moving_entities.enemies.behavior.abilities.registry import register_ability
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 
 
 CRYSTAL_SCALE_HEALTH_COOLDOWN_MAX = 1 # heals 1 health every second
@@ -11,7 +12,7 @@ class Crystal_Scale(Passive_Ability):
         super().__init__(game, entity, name)
         self.crystal_scale_max = entity.max_health // 4
         self.crystal_scale = self.crystal_scale_max
-        self.crystal_scale_heal_cooldown = CRYSTAL_SCALE_HEALTH_COOLDOWN_MAX
+        self.crystal_scale_heal_cooldown_handler = Cooldown_Handler(CRYSTAL_SCALE_HEALTH_COOLDOWN_MAX, CRYSTAL_SCALE_HEALTH_COOLDOWN_MAX)
         self.crystal_scale_holder = 9999
         self.crystal_scale_bar = self.game.assets[keys.crystal_scale_bar]
 
@@ -19,12 +20,12 @@ class Crystal_Scale(Passive_Ability):
         super().Save_Data()
         self.entity.saved_data['crystal_scale_max'] = self.crystal_scale_max
         self.entity.saved_data['crystal_scale'] = self.crystal_scale
-        self.entity.saved_data['crystal_scale_heal_cooldown'] = self.crystal_scale_heal_cooldown
+        self.entity.saved_data['crystal_scale_heal_cooldown'] = self.crystal_scale_heal_cooldown_handler.value
     
     def Load_Data(self, data):
         self.crystal_scale = data['crystal_scale']
         self.crystal_scale_max = data['crystal_scale_max']
-        self.crystal_scale_heal_cooldown = data['crystal_scale_heal_cooldown']
+        self.crystal_scale_heal_cooldown_handler.Set_Cooldown(data['crystal_scale_heal_cooldown'])
         return super().Load_Data(data)
 
     def Update(self, delta_time):
@@ -35,12 +36,8 @@ class Crystal_Scale(Passive_Ability):
         if self.crystal_scale == self.crystal_scale_max:
             return
         
-        if self.crystal_scale_heal_cooldown <= 0:
+        if self.crystal_scale_heal_cooldown_handler.Update_Cooldown(delta_time):
             self.crystal_scale = min(self.crystal_scale + 1, self.crystal_scale_max)
-            self.crystal_scale_heal_cooldown = CRYSTAL_SCALE_HEALTH_COOLDOWN_MAX
-            return
-        
-        self.crystal_scale_heal_cooldown -= delta_time
 
     def Damage_Taken(self, damage, effect, direction, attacker):
         damage = self.Check_Crystal_Scale(damage, effect)

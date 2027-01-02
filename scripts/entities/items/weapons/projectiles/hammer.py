@@ -1,5 +1,6 @@
 from scripts.entities.items.weapons.projectiles.projectile import Projectile
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.frame_rate import Frames
 
 class Hammer(Projectile):
     def __init__(self, game, pos, damage_type = 'blunt'):
@@ -11,7 +12,7 @@ class Hammer(Projectile):
     
     def Shoot(self, delta_time):
         self.Initialise_Shooting(self.entity_strength)
-        self.rotate += 5
+        self.rotate += 5 * Frames(delta_time)
 
         super().Shoot(delta_time)
 

@@ -497,7 +497,7 @@ def test_bone_seeker_delta_time_throttling_and_cleanup(mock_game, mock_entity):
     destroyed_bone = MagicMock()
     destroyed_bone.is_destroyed = True
     bone_seeker.target_bones = destroyed_bone
-    bone_seeker.target_bones_collision_cooldown = 0
+    bone_seeker.target_bones_collision_cooldown_handler.value = 0
 
     bone_seeker.Update(delta_time=0.1)
     assert bone_seeker.target_bones is None
@@ -510,7 +510,7 @@ def test_bone_seeker_collision_and_consumption_trigger(mock_game, mock_entity):
     mock_bone = MagicMock()
     mock_bone.is_destroyed = False
     bone_seeker.target_bones = mock_bone
-    bone_seeker.target_bones_collision_cooldown = 0
+    bone_seeker.target_bones_collision_cooldown_handler.value = 0
 
     mock_entity.rect = MagicMock(return_value=pygame.Rect(0, 0, 32, 32))
     mock_bone.rect = MagicMock(return_value=pygame.Rect(10, 10, 32, 32))
@@ -543,7 +543,7 @@ def test_support_nearby_entities_empty_or_failed_activation(mock_game, mock_enti
 
 def test_jump_attack_movement_reduction_gate(mock_game, mock_entity):
     jump_attack = Jump_Attack(mock_game, mock_entity, "jump")
-    jump_attack.wait_before_jump_cooldown = 1.5
+    jump_attack.wait_before_jump_cooldown_handler.value = 1.5
     jump_attack.jump_trigged = False
 
     jump_attack.Update(delta_time=0.5)
@@ -568,48 +568,48 @@ def echo_shard_context():
 def test_echo_shard_initializes_hidden(echo_shard_context):
     game, entity, ability = echo_shard_context
 
-    assert ability.clatter_cooldown == 0.01
+    assert ability.clatter_cooldown_handler.value == 0.01
     assert ability.is_revealed is False
 
     ability.Update(delta_time=0.016)
 
-    assert ability.clatter_cooldown <= 0
+    assert ability.clatter_cooldown_handler.value <= 0
     entity.Set_Effect.assert_called_once_with(effect=keys.invisibility, duration=6, permanent=True)
 
 
 def test_clatter_detection_reveals_enemy(echo_shard_context):
     game, entity, ability = echo_shard_context
-    ability.clatter_cooldown = 0.0
+    ability.clatter_cooldown_handler.value = 0.0
     ability.is_revealed = False
 
     ability.On_Clatter_Heard((500, 500))
 
     assert ability.is_revealed is True
-    assert ability.clatter_cooldown == 10.0
+    assert ability.clatter_cooldown_handler.value == 10.0
     entity.Remove_Effect.assert_called_once_with(effect=keys.invisibility, reduce_permanent=6)
 
 
 def test_subsequent_clatter_refreshes_timer_without_re_removing_effect(echo_shard_context):
     game, entity, ability = echo_shard_context
     ability.is_revealed = True
-    ability.clatter_cooldown = 4.0
+    ability.clatter_cooldown_handler.value = 4.0
     entity.Remove_Effect.reset_mock()
 
     ability.On_Clatter_Heard((200, 200))
 
-    assert ability.clatter_cooldown == 10.0
+    assert ability.clatter_cooldown_handler.value == 10.0
     entity.Remove_Effect.assert_not_called()
 
 
 def test_timer_expiry_re_conceals_enemy(echo_shard_context):
     game, entity, ability = echo_shard_context
     ability.is_revealed = True
-    ability.clatter_cooldown = 0.005
+    ability.clatter_cooldown_handler.value = 0.005
 
     ability.Update(delta_time=0.016)
 
     assert ability.is_revealed is False
-    assert ability.clatter_cooldown <= 0
+    assert ability.clatter_cooldown_handler.value <= 0
     entity.Set_Effect.assert_called_once_with(effect=keys.invisibility, duration=6, permanent=True)
 
 
@@ -631,11 +631,11 @@ def teleport_context():
 def test_update_ticks_cooldown_down(teleport_context):
     """Update should decrement the cooldown each frame."""
     game, entity, ability = teleport_context
-    ability.teleport_cooldown = 1.0
+    ability.teleport_cooldown_handler.value = 1.0
  
     ability.Update(delta_time=0.5)
  
-    assert ability.teleport_cooldown == pytest.approx(0.5)
+    assert ability.teleport_cooldown_handler.value == pytest.approx(0.5)
  
  
 def test_clatter_teleports_and_sets_cooldown(teleport_context):
@@ -648,13 +648,13 @@ def test_clatter_teleports_and_sets_cooldown(teleport_context):
     actual_x, actual_y = entity.Set_Position.call_args[0][0]
     assert 300 <= actual_x <= 700
     assert 300 <= actual_y <= 700
-    assert ability.teleport_cooldown > 0
+    assert ability.teleport_cooldown_handler.value > 0
  
  
 def test_clatter_blocked_by_active_cooldown(teleport_context):
     """On_Clatter_Heard must do nothing while the cooldown is still running."""
     game, entity, ability = teleport_context
-    ability.teleport_cooldown = 3.0
+    ability.teleport_cooldown_handler.value = 3.0
  
     ability.On_Clatter_Heard((500, 500))
  

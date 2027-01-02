@@ -1,7 +1,7 @@
 from scripts.entities.decoration.light_sources.light_sources.light_source import Light_Source
 import random
 from scripts.engine.keys.keys import keys
-from .ancient_tomb_registry import Register_Decoration
+from ..ancient_tomb_registry import Register_Decoration
 from scripts.entities.entity.animation_handlers.fire_animation_handler import Fire_Animation_Handler
 
 @Register_Decoration(keys.brazier)

@@ -5,7 +5,6 @@ class Text_Box_handler():
     def __init__(self, game):
         self.game = game
         self.nearby_items = []
-        self.nearby_item_cooldown = 0
         self.current_item = None
         self.damage_text_handler = Damage_Text_Handler(self.game)
 

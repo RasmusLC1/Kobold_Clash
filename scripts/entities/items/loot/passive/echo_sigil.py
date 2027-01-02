@@ -1,5 +1,5 @@
 from scripts.entities.items.loot.loot import Loot
-from scripts.entities.items.loot.passive.ivnentory_item import Inventory_Item
+from scripts.entities.items.loot.passive.inventory_item import Inventory_Item
 from scripts.engine.keys.keys import keys
 
 # Grants extra use to items
@@ -13,7 +13,7 @@ class Echo_Sigil(Inventory_Item):
 
     
     def Check_Loot_In_Inventory(self):
-        inventory_loot = self.game.inventory.item_inventory.Find_Loot()
+        inventory_loot = self.game.inventory.Find_Loot()
 
         for item in inventory_loot:
             if item.sub_category != keys.loot:

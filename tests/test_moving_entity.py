@@ -94,7 +94,7 @@ def test_movement_acceleration_and_clamping(moving_entity):
 # 3. Combat Mitigation Tests
 def test_damage_taken_respects_cooldowns(moving_entity):
     moving_entity.health = 100
-    moving_entity.damage_cooldown = 0
+    moving_entity.damage_cooldown_handler.value = 0
     
     # Pass a valid direction vector (1, 0) instead of (0, 0) so your physics 
     # multiplier calculates changes and hits the internal Push pipelines cleanly.
@@ -104,7 +104,7 @@ def test_damage_taken_respects_cooldowns(moving_entity):
     moving_entity.Set_Damage_Cooldown()
     
     assert moving_entity.health == 80
-    assert moving_entity.damage_cooldown > 0 
+    assert moving_entity.damage_cooldown_handler.value > 0 
     
     # While cooldown is active, secondary hits are dropped
     assert moving_entity.Damage_Taken(20, direction=(1, 0)) is False

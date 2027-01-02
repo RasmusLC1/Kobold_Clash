@@ -1,4 +1,5 @@
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 import time
 
 class Ability():
@@ -8,21 +9,21 @@ class Ability():
         self.game = game
         self.entity = entity
         self.name = name
-        self.cooldown = 0
+        self.ability_cooldown_handler = Cooldown_Handler(self.COOLDOWN_TIME)
         self.last_cooldown_update = time.time()
-        self.trigger_cooldown = 0
+        self.trigger_cooldown_handler = Cooldown_Handler(1)
         self.can_attack_while_triggered = can_attack_while_triggered
         self.is_passive = is_passive
     
 
     def Save_Data(self):
-        self.entity.saved_data['cooldown'] = self.cooldown
-        self.entity.saved_data['trigger_cooldown'] = self.trigger_cooldown
+        self.entity.saved_data['cooldown'] = self.ability_cooldown_handler.value
+        self.entity.saved_data['trigger_cooldown'] = self.trigger_cooldown_handler.value
 
 
     def Load_Data(self, data):
-        self.cooldown = data['cooldown']
-        self.trigger_cooldown = data['trigger_cooldown']
+        self.ability_cooldown_handler.Set_Cooldown(data['cooldown'])
+        self.trigger_cooldown_handler.Set_Cooldown(data['trigger_cooldown'])
 
     # Returns the cooldown time before another special attack 
     def Activate(self):
@@ -36,7 +37,7 @@ class Ability():
         pass
 
     def Get_Cooldown(self):
-        return self.cooldown
+        return self.ability_cooldown_handler.value
     
     def Update_Cooldown(self):
         return True

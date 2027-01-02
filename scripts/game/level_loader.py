@@ -30,8 +30,12 @@ class Level_Loader():
         self.game.depth = data['depth']
         self.game.dungeon_type = data['dungeon_type']
     
+    # Returns False if there is no save file
     def load_level_From_Save(self, map_id):
         data = self.Open_File('save_Data')
+        if not data:
+            return False
+
         self.Clear_Level() # The old level is still there after a game over
         # Initialise the engine again upon load to prevent memory leaks
         self.game.game_initialiser.initialise_Engine()
@@ -40,6 +44,7 @@ class Level_Loader():
             self.Initial_Setup()
         self.game.player = Player(self.game, (10, 10), (28, 28), 100, 5, 5, 5, 5, 5)
         self.game.save_load_manager.Load_Data_Structure(data) # Load data from save file
+        return True
 
 
     def Open_File(self, name):
@@ -48,7 +53,7 @@ class Level_Loader():
 
         if not save_load_manager.Check_For_File(file_name):
             print("File not found\t", file_name)
-            exit(0)
+            return None
 
         with open(file_name, "rb") as data_file:
             return pickle.load(data_file)

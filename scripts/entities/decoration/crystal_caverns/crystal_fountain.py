@@ -13,7 +13,7 @@ class Crystal_Fountain(Decoration):
     def Open(self, generate_clatter=False):
         player = self.game.player
         # Prevents the player from adding effect if they already have resistance
-        if player.Get_Effect(keys.resistance):
+        if player.Get_Effect_Strength(keys.resistance):
             return False
 
         player.Set_Effect(keys.resistance, self.effect_strength)

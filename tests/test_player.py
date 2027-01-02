@@ -1,5 +1,6 @@
 from unittest.mock import MagicMock
 from scripts.engine.utility.rect_handler import Rect_Handler
+from scripts.engine.utility.frame_rate import FRAME_RATE
 
 import pytest
 import pygame
@@ -212,7 +213,7 @@ def test_update_souls_to_remove_step_drain(player, mock_game):
     player.souls = 100
     player.souls_to_remove = 5
     
-    player.Update_Souls_To_Remove()
+    player.Update_Souls_To_Remove(1 / FRAME_RATE)
     assert player.souls == 99
     assert player.souls_to_remove == 4
     mock_game.particle_handler.Activate_Particles.assert_called_once()
@@ -232,7 +233,7 @@ def test_calculate_view_direction_normalization(player):
 def test_check_if_dead_triggers_game_over_state(player, mock_game):
     """Ensures drop to zero health fires engine game over states when revives are exhausted."""
     player.health = 0
-    mock_game.inventory.item_inventory.Revive.return_value = False
+    mock_game.inventory.Revive.return_value = False
 
     is_dead = player.Check_If_Dead()
     assert is_dead is True
@@ -243,7 +244,7 @@ def test_check_if_dead_triggers_game_over_state(player, mock_game):
 def test_check_if_dead_prevented_by_inventory_revive(player, mock_game):
     """Confirms active inventory items intercept character death events completely."""
     player.health = 0
-    mock_game.inventory.item_inventory.Revive.return_value = True
+    mock_game.inventory.Revive.return_value = True
 
     is_dead = player.Check_If_Dead()
     assert is_dead is False
@@ -259,7 +260,7 @@ def test_player_movement_stamina_cooldown_ticks(mock_game, player):
     movement = Player_Movement(mock_game, player)
     movement.stamina = 10
     
-    movement.Update_Stamina()
+    movement.Update_Stamina(1 / FRAME_RATE)
     assert movement.stamina == 9
 
 
@@ -317,10 +318,10 @@ def test_movement_invulnerability_applied_during_roll_and_backstep(mock_game, pl
 ])
 def test_particle_spawn_timer_is_strictly_frame_rate_independent(mock_game, player, delta_time, expected_cooldown):
     """Guards particle emitters against engine speed differences and system lag."""
-    player.player_particle_cooldown = 0.5
+    player.player_particle_cooldown_handler.value = 0.5
     player.Spawn_Particles(delta_time)
     
-    assert player.player_particle_cooldown == pytest.approx(expected_cooldown)
+    assert player.player_particle_cooldown_handler.value == pytest.approx(expected_cooldown)
     mock_game.particle_handler.Activate_Particles.assert_not_called()
 
 

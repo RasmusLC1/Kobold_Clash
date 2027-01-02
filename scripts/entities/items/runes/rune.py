@@ -3,6 +3,7 @@ import pygame
 import math
 from scripts.entities.textbox.rune_textbox import Rune_Textbox
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 import random
 
 
@@ -12,8 +13,7 @@ class Rune(Item):
         self.player = game.player
         self.menu_pos = pos
         self.Initialise_Upgrades(soul_cost, upgrades)
-        self.animation_time = 0
-        self.animation_time_max = animation_time_max
+        self.animation_time_handler = Cooldown_Handler(animation_time_max)
         self.animation_size = 0
         self.animation_size_max = animation_size_max
         self.effect = type.replace('_rune', '')
@@ -150,7 +150,7 @@ class Rune(Item):
                         )  
 
     def Set_Animation_Time(self):
-        self.animation_time = self.animation_time_max
+        self.animation_time_handler.Reset_Cooldown()
 
     def Reset_Animation_Size(self):
         self.animation_size = 0
@@ -160,8 +160,8 @@ class Rune(Item):
 
 
     def Update_Animation(self, delta_time, movement=(0, 0)):
-        if self.animation_time:
-            self.animation_time = max(0, self.animation_time - delta_time)
+        if self.animation_time_handler.value > 0:
+            self.animation_time_handler.Tick(delta_time)
             self.Increase_Animation_Size()
     
     # Defualt the Render function to render in inventory
@@ -173,7 +173,7 @@ class Rune(Item):
         self.clicked = state
     
     def Render_Animation(self, surf, offset=(0, 0)):
-        if not self.animation_time:
+        if self.animation_time_handler.value <= 0:
             return
         inversed_animation_size = (20 - self.animation_size) / 10 + 1
         

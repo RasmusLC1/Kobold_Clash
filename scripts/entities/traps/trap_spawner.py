@@ -53,6 +53,8 @@ class Trap_Spawner():
 
         if data:
             trap.Load_Data(data)
+        else:
+            trap.On_Placed()
 
         self.traps.append(trap)
         return True
@@ -70,8 +72,8 @@ class Trap_Spawner():
     def Spawn_Trap_Tiles(self):
         env_types = [
             keys.lava_env,
-            keys.shallow_water_env, keys.medium_water_env, keys.deep_water_env,
-            keys.shallow_ice_env, keys.medium_ice_env, keys.deep_ice_env,
+            keys.water_env,
+            keys.ice_env,
         ]
         for env_type in env_types:
             for trap in self.game.tilemap.extract([(env_type, 0)], True):

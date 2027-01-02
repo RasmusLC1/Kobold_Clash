@@ -33,8 +33,6 @@ class Path_Finding():
 
         self.player_found = False
 
-        self.direct_pathing_cooldown = 0
-
 
     def Save_Data(self):
         self.entity.saved_data['path'] = self.path

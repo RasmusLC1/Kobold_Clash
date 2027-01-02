@@ -10,6 +10,8 @@ import pygame
 import math
 import random
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
+from scripts.engine.utility.frame_rate import Frames
 
 class Weapon(Item):
     def __init__(self, game, pos, type, damage, speed, range, max_charge_time,
@@ -35,15 +37,14 @@ class Weapon(Item):
         self.nearby_decoration = [] # Nearby decoration that the weapon can interact with
         # Can be expanded to damaged or dirty versions of weapons later
         self.weapon_class = weapon_class # Determines how it's wielded, one or two hand, bow, etc
-        self.charge_time = 0  # Tracks how long the button is held
+        self.charge_time = 0  # Tracks how long the button is held, in frames (see frame_rate.py)
         self.max_charge_time = max_charge_time  # Maximum time to fully charge
         self.is_charging = False  # Tracks if the player is charging
         self.special_attack = 0 # special attack counter
         self.special_attack_active = False # Check if weapon is special attacking
         self.entities_hit = [] # Index of entities hit by weapon in attack
 
-        self.weapon_cooldown = 0
-        self.weapon_cooldown_max = 50 # How fast the weapon can attack
+        self.weapon_cooldown_handler = Cooldown_Handler(50) # How fast the weapon can attack, in frames
 
         self.delete_countdown = 0 # time before weapon is deleted
 
@@ -87,11 +88,11 @@ class Weapon(Item):
     def Update(self, delta_time, offset = (0,0)):
         super().Update(delta_time)
         self.Ability()
-        self.Update_Delete_Countdown()
+        self.Update_Delete_Countdown(delta_time)
         if not self.entity:
             return False
         
-        self.Set_Weapon_Charge(offset)
+        self.Set_Weapon_Charge(delta_time, offset)
         return True
 
  
@@ -148,14 +149,13 @@ class Weapon(Item):
   
 
     # Handle weapon charging, triggers attack when full
-    def Set_Weapon_Charge(self, offset = (0, 0)):
-        if self.weapon_cooldown:
-
-            self.weapon_cooldown = max(0, self.weapon_cooldown - 1)
+    def Set_Weapon_Charge(self, delta_time, offset = (0, 0)):
+        if self.weapon_cooldown_handler.value > 0:
+            self.weapon_cooldown_handler.Tick(Frames(delta_time))
             return
         self.Charge_Player_Or_Enemy()
         
-        if self.Check_Charge():
+        if self.Check_Charge(delta_time):
             return
         
         self.Determine_Attack_Type(offset)
@@ -181,17 +181,17 @@ class Weapon(Item):
 
     def Reset_Weapon_Charge(self):
         self.charge_time = 0  # Reset the charge time
-        self.weapon_cooldown = self.weapon_cooldown_max
+        self.weapon_cooldown_handler.Reset_Cooldown()
         return
 
-    def Check_Charge(self):
+    def Check_Charge(self, delta_time):
         if not self.is_charging:
             return False
         
         # Slow the entity whilst charging weapon
         self.entity.Reduce_Movement(4)
         # Increase charge time while holding the button
-        self.charge_time += 1
+        self.charge_time += Frames(delta_time)
         if self.charge_time >= self.max_charge_time:
             self.charge_time = self.max_charge_time  # Cap the charge time
         return True
@@ -285,10 +285,10 @@ class Weapon(Item):
         return self.damage_handler.Get_Dominant_Effect()
 
     # Handle deletion of items when enemies drop weapons, don't want them to linger forever
-    def Update_Delete_Countdown(self):
+    def Update_Delete_Countdown(self, delta_time):
         if not self.delete_countdown:
             return
-        self.delete_countdown = max(0, self.delete_countdown - 1)
+        self.delete_countdown = max(0, self.delete_countdown - delta_time)
         if not self.delete_countdown:
             self.game.item_handler.Remove_Item(self, True)
 
@@ -358,6 +358,9 @@ class Weapon(Item):
         player_action = self.entity.Get_Animation()
         if 'roll'  not in player_action and 'backstep' not in player_action:
             self.sub_type = self.type + '_' + self.entity.animation_handler.action
+            # Weapons without a sheet for this action keep using their idle sheet
+            if self.sub_type not in self.game.assets:
+                self.sub_type = self.type + '_' + keys.idle
         
         self.Set_Sprite()
 
@@ -381,11 +384,14 @@ class Weapon(Item):
 
         return image_rect
     
+    # Follows the frames of the player. The limit is the amount of frames in the
+    # current sheet, since idle, running and attack sheets have different lengths
     def Set_Animation(self, animation_num):
-        if animation_num > self.max_animation:
+        self.Set_Equipped_Sprite()
+        if animation_num >= len(self.animation_handler.sprite):
             return
         self.animation = animation_num
-        self.Set_Equipped_Sprite()
+        self.Set_Entity_Image()
 
     # Render the weapon in player's hand 
     def Render_Equipped(self, surf, offset=(0, 0)):

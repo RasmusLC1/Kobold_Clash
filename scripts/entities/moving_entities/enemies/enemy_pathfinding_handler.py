@@ -1,16 +1,17 @@
 import random
 from collections import deque
 import math
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 
 class Enemy_Pathfinding_Handler():
     def __init__(self, game):
         self.game = game
         # deques give O(1) performance for popping from the front of the queue
         self.pathfinding_queue = deque()
-        self.pathfinding_queue_cooldown = 0.0
+        self.pathfinding_queue_cooldown_handler = Cooldown_Handler(0.5) # Seconds between combat pathfinds
 
         self.patrol_queue = deque()
-        self.patrol_queue_cooldown = 0.0
+        self.patrol_queue_cooldown_handler = Cooldown_Handler(1.5) # Patrol requests can happen less frequently
 
     def Update(self, delta_time):
         self.Update_Pathfinding_Queue(delta_time)
@@ -31,16 +32,15 @@ class Enemy_Pathfinding_Handler():
         if not self.pathfinding_queue:
             return
         
-        if self.pathfinding_queue_cooldown > 0:
-            self.pathfinding_queue_cooldown = max(0.0, self.pathfinding_queue_cooldown - delta_time)
+        if self.pathfinding_queue_cooldown_handler.value > 0:
+            self.pathfinding_queue_cooldown_handler.Tick(delta_time)
             return
         
         # Safe Object Validation: Drop dead or deleted enemies instantly
         enemy = self.pathfinding_queue.popleft()
         if enemy in self.game.enemy_handler.enemies and enemy.health > 0:
             enemy.Find_New_Path()
-            # Cooldown represented in seconds (e.g., 0.5 seconds between combat pathfinds)
-            self.pathfinding_queue_cooldown = 0.5 
+            self.pathfinding_queue_cooldown_handler.Reset_Cooldown()
 
     def Sort_Pathfinding_Queue(self):
         # Sort back into a list based on distance to simulate sound travel speed, then wrap in deque
@@ -70,15 +70,14 @@ class Enemy_Pathfinding_Handler():
         if not self.patrol_queue:
             return
         
-        if self.patrol_queue_cooldown > 0:
-            self.patrol_queue_cooldown = max(0.0, self.patrol_queue_cooldown - delta_time)
+        if self.patrol_queue_cooldown_handler.value > 0:
+            self.patrol_queue_cooldown_handler.Tick(delta_time)
             return
         
         enemy = self.patrol_queue.popleft()
         if enemy in self.game.enemy_handler.enemies and enemy.health > 0:
             enemy.Find_New_Path()
-            # Patrol requests can happen less frequently (e.g., 1.5 seconds)
-            self.patrol_queue_cooldown = 1.5
+            self.patrol_queue_cooldown_handler.Reset_Cooldown()
 
 
     def Find_Enemy(self, ID):

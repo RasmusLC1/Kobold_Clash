@@ -1,7 +1,6 @@
 from scripts.entities.items.loot.valueable.valueable import Valuable
 from scripts.engine.keys.keys import keys
 
-# TODO: FUNCTIONALITY NEEDS TO BE IMPLEMENTED
 class Ingot(Valuable):
 
     def __init__(self, game, ingot_name, pos, amount, rarity_value):

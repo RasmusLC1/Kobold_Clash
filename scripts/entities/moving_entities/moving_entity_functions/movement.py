@@ -1,5 +1,8 @@
 import pygame
 import math
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
+
+ICE_DURATION = 0.2 # Seconds the ice keeps working after it was last touched
 
 class Movement:
     def __init__(self, entity, max_speed, agility, ethereal=False):
@@ -22,15 +25,20 @@ class Movement:
         self.max_speed = max_speed * 100
         self.max_speed_holder = self.max_speed
 
+        self.ice_amount = 1
+        self.ice_cooldown_handler = Cooldown_Handler(ICE_DURATION)
+
         self.pushed_entities = set()
 
     def Update_Movement(self, movement, delta_time):
+        friction, acceleration = self.Get_Grip(delta_time)
+
         # 1. Accelerate in the desired direction
-        self.velocity[0] += movement[0] * self.acceleration * delta_time
-        self.velocity[1] += movement[1] * self.acceleration * delta_time
+        self.velocity[0] += movement[0] * acceleration * delta_time
+        self.velocity[1] += movement[1] * acceleration * delta_time
 
         # 2. Apply drag — only on axes with no active input so turning feels responsive
-        drag_factor = max(0.0, 1.0 - (self.friction * delta_time))
+        drag_factor = max(0.0, 1.0 - (friction * delta_time))
         if movement[0] == 0:
             self.velocity[0] *= drag_factor
         if movement[1] == 0:
@@ -161,8 +169,15 @@ class Movement:
         self.ethereal = state
 
     def On_Ice(self, effect):
-        self.friction = max(0.1, self.friction * effect)
-        self.acceleration = max(0.3, self.acceleration / effect / 10)
+        self.ice_amount = effect
+        self.ice_cooldown_handler.Reset_Cooldown()
+
+    # Ice makes it slower to both start and stop
+    def Get_Grip(self, delta_time):
+        if self.ice_cooldown_handler.value <= 0:
+            return self.friction, self.acceleration
+        self.ice_cooldown_handler.Tick(delta_time)
+        return self.friction / self.ice_amount, self.acceleration / self.ice_amount
 
     def Set_Direction(self, direction):
         if not isinstance(direction, pygame.math.Vector2):

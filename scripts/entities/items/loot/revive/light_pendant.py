@@ -28,7 +28,7 @@ class Light_Pendant(Loot):
         self.game.particle_handler.Activate_Particles(20, keys.gold_particle, player.rect().center)
         player.Set_Health(revive_cost) # Cheaper revive with higher amount, but less health regained
 
-        player.damage_cooldown = 5
+        player.damage_cooldown_handler.Set_Cooldown(5)
         
         return True
     

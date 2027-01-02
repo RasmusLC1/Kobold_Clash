@@ -1,4 +1,5 @@
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 from scripts.engine.awakening.awakening_effects.awakening_function import Awakening_Function
 
 import random
@@ -66,19 +67,19 @@ class Spawn_Enemies(Awakening_Function):
         self.game = game
         self.enemies = {}
         self.enemies_to_spawn = 0
-        self.enemy_spawn_cooldown = 0
+        self.enemy_spawn_cooldown_handler = Cooldown_Handler(0.4) # Seconds
         self.max_enemies = 5
         self.Set_Awakening_Level(0)
 
-    def Update_Enemy_Queue(self):
-        if self.enemy_spawn_cooldown:
-            self.enemy_spawn_cooldown -= 1
+    def Update_Enemy_Queue(self, delta_time):
+        if self.enemy_spawn_cooldown_handler.value > 0:
+            self.enemy_spawn_cooldown_handler.Tick(delta_time)
             return
 
         if not self.enemies_to_spawn:
             return
         
-        self.enemy_spawn_cooldown = 60
+        self.enemy_spawn_cooldown_handler.Reset_Cooldown()
         self.Spawn_Enemy()
     
     def Spawn_Enemy(self):

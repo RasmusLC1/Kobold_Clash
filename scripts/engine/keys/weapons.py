@@ -103,6 +103,8 @@ class Weapons():
 
     bow = "bow"
 
+    bow_idle = "bow_idle"
+
     
     bow_attack = "bow_attack"
 
@@ -145,6 +147,8 @@ class Weapons():
     
     hatchet = "hatchet"
 
+    hatchet_idle = "hatchet_idle"
+
     
     hatchet_attack_cut = "hatchet_attack_cut"
 
@@ -156,6 +160,8 @@ class Weapons():
 
     
     crossbow = "crossbow"
+
+    crossbow_idle = "crossbow_idle"
 
     
     crossbow_attack = "crossbow_attack"
@@ -169,11 +175,15 @@ class Weapons():
     
     sceptre = "sceptre"
 
+    sceptre_idle = "sceptre_idle"
+
     
     sceptre_attack_cut = "sceptre_attack_cut"
 
     
     scythe = "scythe"
+
+    scythe_idle = "scythe_idle"
 
     scythe_attack_cut = "scythe_attack_cut"
     

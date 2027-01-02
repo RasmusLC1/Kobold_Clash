@@ -58,6 +58,7 @@ def mock_game():
 @pytest.fixture
 def mock_entity():
     entity = MagicMock()
+    entity.alert_cooldown_handler.value = 0
     entity.pos = [64.0, 64.0]
     entity.target = [250.0, 250.0]
     entity.distance_to_target = 100.0
@@ -157,13 +158,13 @@ def test_path_segment_complete_pops_node_on_threshold_match(mock_game, mock_enti
 
 def test_handle_line_of_sight_polling_and_memory_decay(mock_game, mock_entity):
     ms = Movement_Strategies(mock_game, mock_entity)
-    ms.line_of_sight_cooldown = 0.0
+    ms.line_of_sight_cooldown_handler.value = 0.0
     
     # Configure raycaster to allow visibility access
     with patch.object(ms, 'Line_Of_Sight', return_value=True) as mock_los:
         # Step 1: Clock ticks, sensor fires, finds target, activates memory tracking
         remembered = ms.Handle_Line_Of_Sight(delta_time=0.1, target_pos=mock_game.player.pos)
-        assert ms.line_of_sight_cooldown == 1.0  # Reset sensor clock
+        assert ms.line_of_sight_cooldown_handler.value == 1.0  # Reset sensor clock
         assert ms.player_found == pytest.approx(4.9)  # 5.0 - 0.1 decay step
         assert remembered is True
         mock_los.assert_called_once()

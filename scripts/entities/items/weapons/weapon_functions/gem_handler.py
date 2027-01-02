@@ -14,7 +14,7 @@ class Gem_Handler():
             keys.arcane_hunger,
             keys.halo,
             keys.power,
-            keys.strength,
+            keys.increase_strength,
         ]
 
     def Add_Gem(self, gem):
