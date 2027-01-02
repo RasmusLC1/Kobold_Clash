@@ -51,6 +51,12 @@ class Particle_Shooter():
         self.ready_to_shoot = True
 
 
+    # Shoots straight away, without charge or cooldown
+    def Shoot_Once(self, entity, damage):
+        self.entity = entity
+        self.base_damage = damage
+        self.Shoot_Particles()
+
     def Shoot_Particles(self):
         pass
 

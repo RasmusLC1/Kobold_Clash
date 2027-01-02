@@ -11,6 +11,8 @@ class Soul_Reap_Shooter(Particle_Shooter):
         
     
     def Shoot_Particles(self):
+        self.entity.Set_Attack_Direction()
+
         # Calculate the base angle using atan2(y, x)
         base_angle = math.atan2(self.entity.attack_direction[1], self.entity.attack_direction[0])
 
@@ -20,7 +22,7 @@ class Soul_Reap_Shooter(Particle_Shooter):
 
         soul_reap = Soul_Reap(
                 self.game,
-                self.entity.rect(),
+                tuple(self.entity.pos),
                 self.base_damage,
                 self.speed,
                 self.range,

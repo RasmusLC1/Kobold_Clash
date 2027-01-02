@@ -66,6 +66,9 @@ class Ranged_Weapon(Weapon):
         
     
     def Set_Attack(self):
+        if self.entity and self.entity.category == keys.enemy:
+            return self.Enemy_Shooting()
+
         if not self.ready_to_shoot:
             return
         if not self.Find_Arrow():
@@ -144,10 +147,10 @@ class Ranged_Weapon(Weapon):
         
 
     def Enemy_Shooting(self):
-
+        # The weapon of an enemy does not follow it, so the arrow would start where the enemy spawned
+        self.Move((self.entity.pos[0], self.entity.pos[1]))
         self.is_charging = 120
         self.Spawn_Arrow()
-        self.arrow.Set_Delete_Countdown(0.2)
         self.arrow.pickup_allowed = False
         self.Shoot_Arrow()
         self.Reset_Bow()

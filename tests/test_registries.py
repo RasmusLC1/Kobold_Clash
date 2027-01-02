@@ -34,8 +34,6 @@ KNOWN_BROKEN = {
     "decoration boss_room": "needs a level, which the spawner does not give it",
     "decoration crystal_fountain": "has no sprite and no sound",
     "decoration harmonic_crystal": "has no sound",
-    # Enemies
-    "enemy skeleton_warlock": "its staff has no sprite",
 }
 
 # Names that are registered twice. effigy_tomb.py and blood_shrine.py both use this one.

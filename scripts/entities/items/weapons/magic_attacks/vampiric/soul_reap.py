@@ -13,6 +13,12 @@ class Soul_Reap(Projectile):
     def Save_Data(self):
         pass
 
+    # Can't be picked up, so remove it when it hits something or has flown far enough
+    def Reset_Shot(self):
+        super().Reset_Shot()
+        self.game.item_handler.Remove_Item(self, True)
+        return True
+
     def Shoot(self, delta_time):
         if not self.shoot_speed:
             self.Initialise_Shooting(self.speed)

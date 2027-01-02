@@ -13,7 +13,14 @@ class Arrow(Projectile):
         if self.shoot_speed:
             self.Reset_Shot()
 
-    
+    # Arrows from enemies can't be picked up, so remove them when they land
+    def Reset_Shot(self):
+        shot_by_enemy = self.entity and self.entity.category == keys.enemy
+        super().Reset_Shot()
+        if shot_by_enemy:
+            self.game.item_handler.Remove_Item(self, True)
+        return True
+
     def Set_Speed(self, speed):
         self.speed = speed
 
