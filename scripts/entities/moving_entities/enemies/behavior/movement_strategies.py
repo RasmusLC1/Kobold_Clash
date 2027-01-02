@@ -3,6 +3,7 @@ import random
 import math
 
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 
 PLAYER_FOUND_MAX = 5
 SIGHT_RANGE = 300 # Pixels
@@ -20,8 +21,7 @@ class Movement_Strategies():
         self.player_found = 0
         self.player_found_max = 10
 
-        self.line_of_sight_cooldown = 0
-        self.direct_pathing_cooldown = 0
+        self.line_of_sight_cooldown_handler = Cooldown_Handler(1)
         self.target_tile_pos = None
         self.tile_check_timestamp = 0
 
@@ -30,7 +30,7 @@ class Movement_Strategies():
             random.uniform(-0.4, 0.4),
             random.uniform(-0.4, 0.4)
         )
-        self._offset_timer = random.uniform(0, 3)
+        self._offset_cooldown_handler = Cooldown_Handler(value=random.uniform(0, 3))
 
         self.attack_ranges = {
             keys.long_range:     (200, 160),
@@ -101,9 +101,8 @@ class Movement_Strategies():
         direction.normalize_ip()
 
         # Drift the personal offset slowly so movement stays varied but not jittery
-        self._offset_timer -= delta_time
-        if self._offset_timer <= 0:
-            self._offset_timer = random.uniform(2, 4)
+        if self._offset_cooldown_handler.Tick(delta_time):
+            self._offset_cooldown_handler.Set_Cooldown(random.uniform(2, 4))
             self._approach_offset = pygame.math.Vector2(
                 random.uniform(-0.4, 0.4),
                 random.uniform(-0.4, 0.4),
@@ -118,12 +117,6 @@ class Movement_Strategies():
     # ------------------------------------------------------------------ #
     #  Tile-based loiter / ranged movement                                 #
     # ------------------------------------------------------------------ #
-    def Pathfinding_Cooldown(self, delta_time):
-        if self.direct_pathing_cooldown > 0:
-            self.direct_pathing_cooldown -= delta_time
-            return True
-        return False
-
     def Find_Tile_To_Pathfind_To(self):
         max_range, min_range = self.attack_ranges.get(self.movement_strategy, (0, 0))
         if max_range == 0:
@@ -236,11 +229,7 @@ class Movement_Strategies():
     #  Line-of-sight                                                       #
     # ------------------------------------------------------------------ #
     def Handle_Line_Of_Sight(self, delta_time, target_pos):
-        
-        if self.line_of_sight_cooldown > 0:
-            self.line_of_sight_cooldown -= delta_time
-        else:
-            self.line_of_sight_cooldown = 1.0
+        if self.line_of_sight_cooldown_handler.Update_Cooldown(delta_time):
             if self.Line_Of_Sight(target_pos):
                 self.player_found = PLAYER_FOUND_MAX
                 self.Trigger_Player_Found()
@@ -254,18 +243,11 @@ class Movement_Strategies():
         return self.player_found > 0
 
     def Trigger_Player_Found(self):
-        if self.entity.alert_cooldown:
+        if self.entity.alert_cooldown_handler.value > 0:
             return False
         self.entity.Set_Alert_Cooldown(20)
         self.game.clatter.Generate_Clatter(self.entity.pos, 800)
         return False
-
-    def Line_Of_Sight_Cooldown(self, delta_time):
-        if self.line_of_sight_cooldown > 0:
-            self.line_of_sight_cooldown -= delta_time
-            return False
-        self.line_of_sight_cooldown = 1
-        return True
 
     def Line_Of_Sight(self, target_pos):
         tile_size = self.game.tilemap.tile_size

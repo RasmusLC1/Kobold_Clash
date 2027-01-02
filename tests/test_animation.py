@@ -332,7 +332,7 @@ def test_set_animation_no_op_when_action_unchanged(animation_handler):
 def test_update_generic_animation_triggers_attack_on_matching_frame(animation_handler, mock_moving_entity):
     animation_handler.attack_frame = 1
     animation_handler.animations[keys.attack][keys.num_max] = 3
-    animation_handler.animations[keys.attack][keys.cooldown] = 0
+    animation_handler.animations[keys.attack][keys.cooldown].value = 0
     animation_handler.animations[keys.attack][keys.num] = 0
 
     animation_handler.Update_Generic_Animation(keys.attack, delta_time=0.5)
@@ -343,7 +343,7 @@ def test_update_generic_animation_triggers_attack_on_matching_frame(animation_ha
 def test_update_generic_animation_unlocks_after_final_frame(animation_handler):
     animation_handler.animation_lock = True
     animation_handler.animations[keys.idle][keys.num_max] = 1
-    animation_handler.animations[keys.idle][keys.cooldown] = 0
+    animation_handler.animations[keys.idle][keys.cooldown].value = 0
     animation_handler.animations[keys.idle][keys.num] = 1  # about to exceed num_max
 
     animation_handler.Update_Generic_Animation(keys.idle, delta_time=0.5)
@@ -354,7 +354,7 @@ def test_update_generic_animation_unlocks_after_final_frame(animation_handler):
 
 def test_handle_animation_update_dispatches_to_matching_type(animation_handler):
     animation_handler.animation_key = "kobold_running"
-    animation_handler.animations[keys.run][keys.cooldown] = 0
+    animation_handler.animations[keys.run][keys.cooldown].value = 0
     animation_handler.animations[keys.run][keys.num_max] = 3
 
     animation_handler.Update_Generic_Animation = MagicMock()
@@ -388,7 +388,7 @@ def test_set_attack_animation_num_max_derives_frame_and_cooldown(animation_handl
 
     assert animation_handler.animations[keys.attack][keys.num_max] == 4
     assert animation_handler.attack_frame == 3
-    assert animation_handler.animations[keys.attack][keys.cooldown_max] == pytest.approx(0.25)
+    assert animation_handler.animations[keys.attack][keys.cooldown].max_value == pytest.approx(0.25)
 
 def test_update_animation_needs_extra_call_after_cooldown_reaches_zero(base_handler):
     """A delta_time that fully consumes the cooldown does not advance the

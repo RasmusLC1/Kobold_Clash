@@ -5,6 +5,7 @@ from scripts.entities.moving_entities.animation.animation_handler import Animati
 from scripts.entities.moving_entities.moving_entity_functions.movement import Movement
 from scripts.entities.entity.entities import PhysicsEntity
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 
 # Cooldown in seconds
 DAMAGE_COOLDOWN_MAX = 0.2
@@ -29,12 +30,12 @@ class Moving_Entity(PhysicsEntity):
         self.distance_to_player = 0
         self.active_ability = None
 
-        self.damage_cooldown = 0
+        self.damage_cooldown_handler = Cooldown_Handler(DAMAGE_COOLDOWN_MAX)
 
         self.nearby_traps = []
-        self.nearby_traps_cooldown = 0
+        self.nearby_traps_cooldown_handler = Cooldown_Handler(TRAP_COOLDOWN_MAX)
         self.nearby_enemies = []
-        self.nearby_enemies_cooldown = 0
+        self.nearby_enemies_cooldown_handler = Cooldown_Handler(ENEMY_COOLDOWN_MAX)
 
         self.strength = strength
         self.strength_holder = strength
@@ -188,38 +189,31 @@ class Moving_Entity(PhysicsEntity):
             trap.Add_Entity(self)
 
     def Find_Nearby_Traps(self, distance, delta_time) -> bool:
-        if self.nearby_traps_cooldown > 0:
-            self.nearby_traps_cooldown -= delta_time
+        if not self.nearby_traps_cooldown_handler.Update_Cooldown(delta_time):
             return False
         self.nearby_traps.clear()
         self.nearby_traps = self.game.trap_handler.Find_Nearby_Traps(self, distance)
-        self.nearby_traps_cooldown = TRAP_COOLDOWN_MAX
         return True
 
     def Nearby_Enemies(self, max_distance, delta_time) -> None:
-        if self.nearby_enemies_cooldown > 0:
-            self.nearby_enemies_cooldown -= delta_time
+        if not self.nearby_enemies_cooldown_handler.Update_Cooldown(delta_time):
             return
 
         self.nearby_enemies.clear()
         self.nearby_enemies = self.game.enemy_handler.Find_Nearby_Enemies(self, max_distance)
-        self.nearby_enemies_cooldown = ENEMY_COOLDOWN_MAX
 
     def Update_Damage_Cooldown(self, delta_time):
-        if self.damage_cooldown > 0:
-            self.damage_cooldown -= delta_time
-            if self.damage_cooldown <= 0:
-                self.damage_cooldown = 0
+        self.damage_cooldown_handler.Tick(delta_time)
 
     def Set_Damage_Cooldown(self):
-        self.damage_cooldown = DAMAGE_COOLDOWN_MAX
+        self.damage_cooldown_handler.Reset_Cooldown()
 
     def Damage_Taken(self, damage, effect = (keys.slash, 0), direction = (0, 0), attacker = None):
         if self.health <= 0:
             return False
         if self.active_ability == keys.invulnerable:
             return False
-        if self.Check_Blocking_Direction(direction) or self.damage_cooldown > 0:
+        if self.Check_Blocking_Direction(direction) or self.damage_cooldown_handler.value > 0:
             return False
 
         self.game.text_box_handler.Spawn_Damage_Text(self.pos.copy(), effect[0], str(damage))
@@ -375,7 +369,7 @@ class Moving_Entity(PhysicsEntity):
         self.Lightup(self.rendered_image)
 
     def Lightup(self, entity_image):
-        if self.damage_cooldown < DAMAGE_COOLDOWN_MAX / 10:
+        if self.damage_cooldown_handler.value < DAMAGE_COOLDOWN_MAX / 10:
             return
         return super().Lightup(entity_image)
 

@@ -1,5 +1,6 @@
 import pygame
 import math
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 
 ICE_DURATION = 0.2 # Seconds the ice keeps working after it was last touched
 
@@ -25,7 +26,7 @@ class Movement:
         self.max_speed_holder = self.max_speed
 
         self.ice_amount = 1
-        self.ice_timer = 0
+        self.ice_cooldown_handler = Cooldown_Handler(ICE_DURATION)
 
         self.pushed_entities = set()
 
@@ -169,13 +170,13 @@ class Movement:
 
     def On_Ice(self, effect):
         self.ice_amount = effect
-        self.ice_timer = ICE_DURATION
+        self.ice_cooldown_handler.Reset_Cooldown()
 
     # Ice makes it slower to both start and stop
     def Get_Grip(self, delta_time):
-        if self.ice_timer <= 0:
+        if self.ice_cooldown_handler.value <= 0:
             return self.friction, self.acceleration
-        self.ice_timer -= delta_time
+        self.ice_cooldown_handler.Tick(delta_time)
         return self.friction / self.ice_amount, self.acceleration / self.ice_amount
 
     def Set_Direction(self, direction):

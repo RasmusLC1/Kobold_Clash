@@ -15,7 +15,7 @@ class Phoenix_Feather(Loot):
     def Revive(self):
         self.game.particle_handler.Activate_Particles(20, keys.gold_particle, self.game.player.pos)
         self.game.player.Set_Health(self.health_on_revive)
-        self.game.player.damage_cooldown = 5
+        self.game.player.damage_cooldown_handler.Set_Cooldown(5)
         self.game.item_handler.Remove_Item(self, True)
         self.game.inventory.Remove_Item(self)
         

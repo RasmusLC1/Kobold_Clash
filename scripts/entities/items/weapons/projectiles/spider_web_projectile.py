@@ -1,5 +1,6 @@
 from scripts.entities.items.weapons.projectiles.projectile import Projectile
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 
 class Spider_Web_Projectile(Projectile):
     def __init__(self, game, pos, type, damage, speed, shoot_distance, weapon_class, special_attack, direction, entity):
@@ -7,7 +8,7 @@ class Spider_Web_Projectile(Projectile):
         self.special_attack = special_attack
         self.entity = entity
         self.attack_direction = direction  # Store the direction vector
-        self.target_hit = 0
+        self.target_hit_cooldown_handler = Cooldown_Handler(2)
         self.delete_countdown = 2
         self.pickup_allowed = False
         self.attack_animation_max = 3
@@ -19,9 +20,8 @@ class Spider_Web_Projectile(Projectile):
     def Shoot(self, delta_time):
         if not self.shoot_speed:
             self.Initialise_Shooting(self.speed)
-        if self.target_hit:
-            self.target_hit = max(0, self.target_hit - delta_time)
-            if not self.target_hit:
+        if self.target_hit_cooldown_handler.value > 0:
+            if self.target_hit_cooldown_handler.Tick(delta_time):
                 self.Set_Special_Attack(0)
             return
 
@@ -40,6 +40,6 @@ class Spider_Web_Projectile(Projectile):
 
 
     def Reset_Shot(self):
-        self.target_hit = 2
+        self.target_hit_cooldown_handler.Reset_Cooldown()
         self.delete_countdown = 2
         

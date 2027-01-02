@@ -10,6 +10,7 @@ import pygame
 import math
 import random
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 from scripts.engine.utility.frame_rate import Frames
 
 class Weapon(Item):
@@ -43,8 +44,7 @@ class Weapon(Item):
         self.special_attack_active = False # Check if weapon is special attacking
         self.entities_hit = [] # Index of entities hit by weapon in attack
 
-        self.weapon_cooldown = 0
-        self.weapon_cooldown_max = 50 # How fast the weapon can attack, in frames
+        self.weapon_cooldown_handler = Cooldown_Handler(50) # How fast the weapon can attack, in frames
 
         self.delete_countdown = 0 # time before weapon is deleted
 
@@ -150,9 +150,8 @@ class Weapon(Item):
 
     # Handle weapon charging, triggers attack when full
     def Set_Weapon_Charge(self, delta_time, offset = (0, 0)):
-        if self.weapon_cooldown:
-
-            self.weapon_cooldown = max(0, self.weapon_cooldown - Frames(delta_time))
+        if self.weapon_cooldown_handler.value > 0:
+            self.weapon_cooldown_handler.Tick(Frames(delta_time))
             return
         self.Charge_Player_Or_Enemy()
         
@@ -182,7 +181,7 @@ class Weapon(Item):
 
     def Reset_Weapon_Charge(self):
         self.charge_time = 0  # Reset the charge time
-        self.weapon_cooldown = self.weapon_cooldown_max
+        self.weapon_cooldown_handler.Reset_Cooldown()
         return
 
     def Check_Charge(self, delta_time):

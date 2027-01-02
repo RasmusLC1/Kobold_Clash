@@ -3,6 +3,7 @@ from scripts.entities.textbox.enemy_textbox import Enemy_Textbox
 from scripts.entities.decoration.shared.bones.bones import Bones 
 from scripts.entities.moving_entities.enemies.behavior.intent_manager import Intent_Manager
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 from scripts.entities.moving_entities.enemies.attribute_distributor.attribute_distributor import Attribute_Distributor
 from .behavior.pausing import Pause_Handler
 
@@ -44,7 +45,7 @@ class Enemy(Moving_Entity):
 
 
         # --- Combat & AI State ---
-        self.alert_cooldown = 0
+        self.alert_cooldown_handler = Cooldown_Handler()
         self.active_weapon = None
         self.charge = 0
         self.damaged = False 
@@ -54,7 +55,7 @@ class Enemy(Moving_Entity):
         self.target = self.game.player.pos
         self.target_spotted = False
         self.attack_distance = self.size[0] * 2 
-        self.distance_calculation_cooldown = 0
+        self.distance_calculation_cooldown_handler = Cooldown_Handler()
         self.on_patrol = False
         self.pause_handler = Pause_Handler(self)
 
@@ -74,7 +75,7 @@ class Enemy(Moving_Entity):
     def Save_Data(self):
         super().Save_Data()
         self.intent_manager.Save_Data()
-        self.saved_data['alert_cooldown'] = self.alert_cooldown
+        self.saved_data['alert_cooldown'] = self.alert_cooldown_handler.value
         self.saved_data['distance_to_player'] = self.distance_to_target
         self.saved_data['charge'] = self.charge
         self.saved_data['locked_on_target'] = self.locked_on_target
@@ -84,7 +85,7 @@ class Enemy(Moving_Entity):
     def Load_Data(self, data):
         super().Load_Data(data)
         self.intent_manager.Load_Data(data)
-        self.alert_cooldown = data['alert_cooldown']
+        self.alert_cooldown_handler.Set_Cooldown(data['alert_cooldown'])
         self.distance_to_target = data['distance_to_player']
         self.charge = data['charge']
         self.locked_on_target = data['locked_on_target']
@@ -122,12 +123,11 @@ class Enemy(Moving_Entity):
     
 
     def Calculate_Distance_To_Player(self, delta_time):
-        if self.distance_calculation_cooldown > 0:
-            self.distance_calculation_cooldown = max(0, self.distance_calculation_cooldown - delta_time)
+        if not self.distance_calculation_cooldown_handler.Update_Cooldown(delta_time):
             return
          
-        max_distance_cooldown = random.uniform(0.2, 0.3) # randomise time to prevent simultaneous updates
-        self.distance_calculation_cooldown = max_distance_cooldown
+        # randomise time to prevent simultaneous updates
+        self.distance_calculation_cooldown_handler.Set_Cooldown(random.uniform(0.2, 0.3))
         player_pos = self.game.player.pos
         self.distance_to_player = math.hypot(player_pos[0] - self.pos[0], player_pos[1] - self.pos[1])
         if not self.target:
@@ -157,13 +157,12 @@ class Enemy(Moving_Entity):
         self.active_weapon = weapon
 
     def Update_Alert_Cooldown(self, delta_time):
-        if self.alert_cooldown:
-            self.alert_cooldown = max(0, self.alert_cooldown - delta_time)
+        self.alert_cooldown_handler.Tick(delta_time)
 
 
 
     def Set_Alert_Cooldown(self, amount):
-        self.alert_cooldown = amount
+        self.alert_cooldown_handler.Set_Cooldown(amount)
 
     def Find_New_Path(self):
         self.pause_handler.Stop_Pause()

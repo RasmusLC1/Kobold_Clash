@@ -1,5 +1,6 @@
 
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 from .trap_spawner import Trap_Spawner
 
 
@@ -9,7 +10,7 @@ class Trap_Handler:
         self.traps = []
         self.nearby_traps = []
         self.saved_data = {}
-        self.nearby_traps_cooldown = 0
+        self.nearby_traps_cooldown_handler = Cooldown_Handler(1) # Update nearby traps every second
         self.trap_spawner = None
 
     def Initialise(self):
@@ -94,14 +95,10 @@ class Trap_Handler:
 
 
     def Reset_Nearby_Traps_Cooldown(self):
-        self.nearby_traps_cooldown = 1
+        self.nearby_traps_cooldown_handler.Reset_Cooldown()
 
     def Update_Nearby_Traps_Cooldown(self, delta_time):
-        if self.nearby_traps_cooldown:
-            self.nearby_traps_cooldown = max(0, self.nearby_traps_cooldown - delta_time)
-            return False
-        self.nearby_traps_cooldown = 1 # Update nearby traps every second
-        return True
+        return self.nearby_traps_cooldown_handler.Update_Cooldown(delta_time)
 
     def Remove_Trap(self, trap):
         trap.Remove_Tile()

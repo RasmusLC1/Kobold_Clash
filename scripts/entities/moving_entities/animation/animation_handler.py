@@ -1,4 +1,5 @@
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 from scripts.entities.entity.animation_handlers.base_animation_handler import Base_Animation_Handler
 
 class Animation_Handler(Base_Animation_Handler):
@@ -11,10 +12,10 @@ class Animation_Handler(Base_Animation_Handler):
         self.animation_lock = False
 
         self.animations = {
-            keys.run: {keys.num: 0, keys.num_max: 0, keys.cooldown: 0, keys.cooldown_max: 0.1},
-            keys.attack: {keys.num: 0, keys.num_max: 0, keys.cooldown: 0, keys.cooldown_max: 0.2},
-            keys.jump: {keys.num: 0, keys.num_max: 0, keys.cooldown: 0, keys.cooldown_max: 0.2},
-            keys.idle: {keys.num: 0, keys.num_max: 0, keys.cooldown: 0, keys.cooldown_max: 0.2}
+            keys.run: {keys.num: 0, keys.num_max: 0, keys.cooldown: Cooldown_Handler(0.1)},
+            keys.attack: {keys.num: 0, keys.num_max: 0, keys.cooldown: Cooldown_Handler(0.2)},
+            keys.jump: {keys.num: 0, keys.num_max: 0, keys.cooldown: Cooldown_Handler(0.2)},
+            keys.idle: {keys.num: 0, keys.num_max: 0, keys.cooldown: Cooldown_Handler(0.2)}
         }
         self.attack_frame = 0
         self.Set_Animation('')
@@ -68,11 +69,9 @@ class Animation_Handler(Base_Animation_Handler):
 
     def Update_Generic_Animation(self, anim_type, delta_time):
         animation = self.animations[anim_type]
-        if animation[keys.cooldown] > 0:
-            animation[keys.cooldown] = max(0, animation[keys.cooldown] - delta_time)
+        if not animation[keys.cooldown].Update_Cooldown(delta_time):
             return False
 
-        animation[keys.cooldown] = animation[keys.cooldown_max]
         animation[keys.num] += 1
         if animation[keys.num] > animation[keys.num_max]:
             animation[keys.num] = 0
@@ -92,7 +91,7 @@ class Animation_Handler(Base_Animation_Handler):
 
     def Set_Animation_Cooldown_Max(self, anim_type, value):
         if anim_type in self.animations:
-            self.animations[anim_type][keys.cooldown_max] = value
+            self.animations[anim_type][keys.cooldown].max_value = value
 
             # Determine animation and flip based on movement
     def Flip_Entity_In_Move_Direction(self, movement):

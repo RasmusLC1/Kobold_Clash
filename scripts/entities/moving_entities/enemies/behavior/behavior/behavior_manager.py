@@ -1,4 +1,5 @@
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 from scripts.entities.moving_entities.enemies.behavior.attack_handler import Attack_Handler
 from scripts.entities.moving_entities.enemies.behavior.abilities.ability_handler import Ability_Handler
 from .behavior_classes import *
@@ -22,7 +23,7 @@ class Behavior_Manager():
         self.attack_distance = 0
         self.movement_behavior = None
         self.retreat_options = []
-        self.engagement_cooldown = 0
+        self.engagement_cooldown_handler = Cooldown_Handler()
         self.last_cooldown_update = time.time()
         self.stored_health = self.entity.health 
         
@@ -134,12 +135,7 @@ class Behavior_Manager():
         elapsed = current_time - self.last_cooldown_update
         self.last_cooldown_update = current_time
 
-        if self.engagement_cooldown <= 0:
-            self.engagement_cooldown = 0
-            return True
-        
-        self.engagement_cooldown -= elapsed
-        return False
+        return self.engagement_cooldown_handler.Update_Cooldown(elapsed)
 
     def Calculate_Ranged_Attack_Distance(self, distance):
         return distance + (self.entity.intelligence * 10)
@@ -160,7 +156,7 @@ class Behavior_Manager():
         self.entity.saved_data['max_distance'] = self.max_distance
         self.entity.saved_data['movement_behavior'] = self.movement_behavior
         self.entity.saved_data['stored_health'] = self.stored_health
-        self.entity.saved_data['engagement_cooldown'] = self.engagement_cooldown
+        self.entity.saved_data['engagement_cooldown'] = self.engagement_cooldown_handler.value
         self.attack_handler.Save_Data()
         self.ability_handler.Save_Data()
 
@@ -169,7 +165,7 @@ class Behavior_Manager():
         self.max_distance = data['max_distance']
         self.movement_behavior = data['movement_behavior']
         self.stored_health = data['stored_health']
-        self.engagement_cooldown = data['engagement_cooldown']
+        self.engagement_cooldown_handler.Set_Cooldown(data['engagement_cooldown'])
         self.Set_Behavior_Pattern(data['behavior'])
         self.attack_handler.Load_Data(data)
         self.ability_handler.Load_Data(data)

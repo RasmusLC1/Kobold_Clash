@@ -14,7 +14,7 @@ class Soul_Pit(Elemental_Explosion):
         self.power *= 2
 
     def Compute_Damage(self, entity):
-        if entity.damage_cooldown:
+        if entity.damage_cooldown_handler.value > 0:
             return
         distance = self.Distance(self.pos, entity.pos)
         if distance > self.damage:

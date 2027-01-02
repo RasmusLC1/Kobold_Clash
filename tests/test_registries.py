@@ -12,6 +12,7 @@ import pytest
 
 from main import Game
 from scripts.engine.keys.keys import keys
+from scripts.entities.items.loot.utility.faded_hourglass import Faded_Hourglass
 from scripts.entities.decoration.decoration_spawning.decoration_initialiser import DUNGEON_MAP, SHARED_DECRATION_CONFIG
 from scripts.entities.decoration.decoration_spawning.decoration_spawner import Decoration_Spawner
 from scripts.entities.items.loot.loot_handler import Loot_Handler
@@ -496,3 +497,35 @@ def test_ability(game, errors, type):
     play(game, FRAMES_TO_PLAY)
     load(game, saved)
     check(errors)
+
+
+@pytest.mark.parametrize("type", [keys.dash, keys.jump, keys.rage, keys.invulnerable])
+def test_ability_ends_and_goes_on_cooldown(game, type):
+    enemy = spawn_target(game)
+    handler = enemy.intent_manager.behavior_manager.ability_handler
+    ability = handler.Get_Ability(type)
+    handler.Trigger_Ability(ability)
+    assert handler.is_running_ability
+
+    for _ in range(60 * 10):
+        enemy.health = enemy.max_health
+        game.enemy_handler.Update(1 / 60)
+        if not handler.is_running_ability:
+            break
+
+    assert not handler.is_running_ability
+    assert ability.Get_Cooldown() > 0
+
+
+def test_faded_hourglass_slows_enemies_for_a_while(game):
+    enemy = spawn_target(game)
+    hourglass = Faded_Hourglass(game, keys.faded_hourglass, game.player.pos, 3, 1)
+    hourglass.Find_Nearby_Entities_Mouse = lambda: setattr(hourglass, "nearby_entities", [enemy])
+    hourglass.Slow_Enemies()
+
+    hourglass.Update(2)
+    assert enemy.Get_Effect(keys.slow).effect_strength
+
+    hourglass.Update(2)
+    hourglass.Update(1 / 60)
+    assert not enemy.Get_Effect(keys.slow).effect_strength

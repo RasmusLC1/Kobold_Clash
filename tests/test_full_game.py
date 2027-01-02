@@ -250,9 +250,9 @@ def test_patrolling_enemy_notices_the_player_only_in_sight(game, wall_between):
     other.pos = [x + 3000, y]
     enemy.Set_Target(other.pos)
     enemy.Set_On_Patrol(True)
-    enemy.distance_calculation_cooldown = 0
+    enemy.distance_calculation_cooldown_handler.value = 0
     strategies = enemy.intent_manager.movement_strategies
-    strategies.player_found = strategies.line_of_sight_cooldown = 0
+    strategies.player_found = strategies.line_of_sight_cooldown_handler.value = 0
     strategies.Line_Of_Sight = lambda pos: not wall_between
 
     enemy.Update(game.tilemap, 1 / 60)
@@ -437,7 +437,7 @@ def hit_player(game, damage=10):
     """Returns how much health the hit cost."""
     player = game.player
     health = player.health
-    player.damage_cooldown = 0
+    player.damage_cooldown_handler.value = 0
     player.Damage_Taken(damage)
     return health - player.health
 

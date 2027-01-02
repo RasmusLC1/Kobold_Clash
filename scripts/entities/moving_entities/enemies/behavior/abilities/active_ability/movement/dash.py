@@ -57,7 +57,7 @@ class Dash(Active_Ability):
         return 
 
     def Set_Cooldown_Time(self):
-        self.COOLDOWN_TIME = 10 - self.entity.agility # Enemy agility dictates the cooldown time
+        self.COOLDOWN_TIME = max(0.1, 10 - self.entity.agility) # Enemy agility dictates the cooldown time
     
     def Update_Charge(self, delta_time):
         if not self.target_pos:
@@ -66,9 +66,9 @@ class Dash(Active_Ability):
         self.entity.velocity[0] = self.dash_velocity.x * self.entity.max_speed / FRAME_RATE
         self.entity.velocity[1] = self.dash_velocity.y * self.entity.max_speed / FRAME_RATE
         
-        # Check for arrival
+        # Check for arrival, or if something like the player or a wall is in the way
         distance = self._Check_Distance(self.target_pos)
-        if  distance > self.stored_distance:
+        if distance >= self.stored_distance:
             self._Reset_Attack()
 
         self.stored_distance = distance

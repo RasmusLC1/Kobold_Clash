@@ -11,4 +11,4 @@ class Bone_Resurrector(Bone_Seeker):
         self.game.particle_handler.Activate_Particles(10, keys.vampire_particle, self.entity.rect().center)
         self.target_bones.Revive()
         self.target_bones = None
-        self.bones_search_cooldown = random.randint(25, 30)
+        self.bones_search_cooldown_handler.Set_Cooldown(random.randint(25, 30))

@@ -38,7 +38,7 @@ class Damage_Text_Handler():
             return None
         
         # Check if the initial index is available, in which case loop the index back to 0
-        if self.damage_text_pool[0].cooldown <= 0:
+        if self.damage_text_pool[0].cooldown_handler.value <= 0:
             self.index = 0
         
         # Overflow prevent
@@ -50,13 +50,13 @@ class Damage_Text_Handler():
         self.index += 1
 
         # If there are no free fire particle return None to spawn a new one
-        if damage_text.cooldown <= 0:
+        if damage_text.cooldown_handler.value <= 0:
             return None
         
         return damage_text
 
     def _Calculate_Pos(self, damage_text, offset):
-        scroll_up_effect = damage_text.offset - damage_text.cooldown * 10
+        scroll_up_effect = damage_text.offset - damage_text.cooldown_handler.value * 10
         pos = (damage_text.pos[0] - offset[0], damage_text.pos[1] - scroll_up_effect - offset[1])
         return pos
 

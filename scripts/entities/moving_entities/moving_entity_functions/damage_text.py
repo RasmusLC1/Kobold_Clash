@@ -1,13 +1,15 @@
 import random
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 
 class Damage_Text():
     def __init__(self):
+        self.cooldown_handler = Cooldown_Handler()
         self.Reset()
         
 
     def Update(self, delta_time):
-        if not self.Cooldown_Handler(delta_time):
+        if self.cooldown_handler.Update_Cooldown(delta_time):
             self.Reset()
             return False
 
@@ -19,7 +21,7 @@ class Damage_Text():
         self.effect = None
         self.font_style = None
         self.offset = 0
-        self.cooldown = 0
+        self.cooldown_handler.Reset_Cooldown()
 
     def Activate(self, pos, effect, text, queue_length):
         self.effect = effect
@@ -42,13 +44,6 @@ class Damage_Text():
         self.font_style = font_styles.get(effect, keys.font)
         return
 
-    def Cooldown_Handler(self, delta_time):
-        if self.cooldown > 0:
-            self.cooldown -= delta_time
-            return True
-        
-        return False
-    
     def Set_Cooldown(self, queue_length):
         self.offset = random.randint(15, 25)
-        self.cooldown = max(0.1, random.uniform((20 - queue_length) / 30, (30 - queue_length) / 30))
+        self.cooldown_handler.Set_Cooldown(max(0.1, random.uniform((20 - queue_length) / 30, (30 - queue_length) / 30)))

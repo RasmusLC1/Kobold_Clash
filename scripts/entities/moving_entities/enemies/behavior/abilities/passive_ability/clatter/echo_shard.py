@@ -1,5 +1,6 @@
 from scripts.entities.moving_entities.enemies.behavior.abilities.passive_ability.passive_ability import Passive_Ability
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 from scripts.entities.moving_entities.enemies.behavior.abilities.registry import register_ability
 
 INVISIBILITY_FACTOR = 6
@@ -10,7 +11,7 @@ CLATTERCOOLDOWN_MAX = 10.0
 class Echo_Shard(Passive_Ability):
     def __init__(self, game, entity, name):
         super().__init__(game, entity, name)
-        self.clatter_cooldown = 0.01  # Trigger invisibility on first frame
+        self.clatter_cooldown_handler = Cooldown_Handler(CLATTERCOOLDOWN_MAX, 0.01)  # Trigger invisibility on first frame
         self.is_revealed = False
         
         # Subscribe to global acoustics on creation
@@ -31,15 +32,14 @@ class Echo_Shard(Passive_Ability):
             self.is_revealed = True
         
         # Snap the countdown back up to max (refreshes/cascades the duration)
-        self.clatter_cooldown = CLATTERCOOLDOWN_MAX
+        self.clatter_cooldown_handler.Reset_Cooldown()
 
 
     def Handle_Cooldown(self, delta_time):
-        if self.clatter_cooldown <= 0:
+        if self.clatter_cooldown_handler.value <= 0:
             return
         
-        self.clatter_cooldown -= delta_time
-        if self.clatter_cooldown <= 0:
+        if self.clatter_cooldown_handler.Tick(delta_time):
             # Timer hit zero! Re-apply natural stalking concealment
             self.entity.Set_Effect(effect=keys.invisibility, duration=INVISIBILITY_FACTOR, permanent=True)
             self.is_revealed = False

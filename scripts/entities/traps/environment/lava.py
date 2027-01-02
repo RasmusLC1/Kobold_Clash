@@ -1,5 +1,6 @@
 from scripts.entities.traps.trap import Trap
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 from ..traps.shared.shared_registry import register_trap
 import random
 
@@ -9,7 +10,7 @@ class Lava(Trap):
         super().__init__(game, pos, keys.lava_env, max_animation=2, animation_cooldown_max=0.5)
         self.light_level = 10
         self.light_source = self.game.light_handler.Add_Light(self.pos, self.light_level, self.tile)
-        self.fire_particle_cooldown = 0
+        self.fire_particle_cooldown_handler = Cooldown_Handler()
         self.slow_amount = 4
         
         
@@ -23,11 +24,7 @@ class Lava(Trap):
 
 
     def Spawn_Fire_Particle(self, delta_time):
-        if self.fire_particle_cooldown <= 0:
-            self.fire_particle_cooldown = random.uniform(1, 2)
-            self.game.particle_handler.Activate_Particles(random.randint(1, 2), keys.fire_particle, self.rect().center)
-
+        if not self.fire_particle_cooldown_handler.Update_Cooldown(delta_time):
             return
-        
-        self.fire_particle_cooldown -= delta_time
-        return
+        self.fire_particle_cooldown_handler.Set_Cooldown(random.uniform(1, 2))
+        self.game.particle_handler.Activate_Particles(random.randint(1, 2), keys.fire_particle, self.rect().center)

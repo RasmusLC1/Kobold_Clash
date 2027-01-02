@@ -4,6 +4,7 @@ from scripts.entities.moving_entities.player.player_weapon import Player_Weapon_
 from scripts.entities.moving_entities.player.player_movement import Player_Movement
 from scripts.entities.moving_entities.player.player_animation_handler import Player_Animation_Handler
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 from scripts.engine.utility.frame_rate import Frames
 from scripts.entities.items.weapons.projectiles.bombs.bomb_launcher import Bomb_Launcher
 
@@ -19,19 +20,17 @@ class Player(Moving_Entity):
     def __init__(self, game, pos, size, health, strength, max_speed, agility, intelligence, stamina):
         super().__init__(game, keys.player, keys.player, pos, size, health, strength, max_speed, agility, intelligence, stamina, keys.player)
  
-        self.bow_cooldown = 0
         self.souls = 500
         self.souls_to_remove = 0
         self.soul_drain = 0 # Part of a soul that is left over from the last frame
         self.nearby_chests = []
         self.view_direction = (0,0)
 
-        self.light_cooldown = 0
         self.default_light_level = 6
         
         self.light_source = self.game.light_handler.Add_Light(self.pos, self.default_light_level, self.tile)
         self.game.light_handler.Initialise_Light_Level(self.tile)
-        self.player_particle_cooldown = 0
+        self.player_particle_cooldown_handler = Cooldown_Handler()
         self.last_shrine_visited = None # Position of the shrine, used for teleporting
         self.luck = 10 # player luck, can be upgraded from 0 -> 10
         self.rune_power = 0
@@ -219,13 +218,10 @@ class Player(Moving_Entity):
 
     # Spawn player particles at random intervals
     def Spawn_Particles(self, delta_time):
-        if self.player_particle_cooldown <= 0:
-            self.player_particle_cooldown = random.uniform(0.3, 0.5)
-            self.game.particle_handler.Activate_Particles(random.randint(1, 3), keys.player_particle, self.rect().center)
-
+        if not self.player_particle_cooldown_handler.Update_Cooldown(delta_time):
             return
-        self.player_particle_cooldown -= delta_time
-        return
+        self.player_particle_cooldown_handler.Set_Cooldown(random.uniform(0.3, 0.5))
+        self.game.particle_handler.Activate_Particles(random.randint(1, 3), keys.player_particle, self.rect().center)
 
     def Get_Animation(self):
         return self.animation_handler.Get_Action()

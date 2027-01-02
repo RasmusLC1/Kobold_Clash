@@ -234,14 +234,6 @@ class Item_Handler():
     def Reset_Nearby_Items_Cooldown(self):
         self.nearby_item_cooldown_handler.Set_Cooldown(0.001)
 
-    def Update_Nearby_Items_Cooldown(self, delta_time):
-        if self.nearby_item_cooldown:
-            self.nearby_item_cooldown = max(0, self.nearby_item_cooldown - delta_time)
-            return False
-        self.nearby_item_cooldown = 0.5
-        return True
-
-
     def Find_Items_In_Inventory(self, index):
         for item in self.items:
             if not item.inventory_index:

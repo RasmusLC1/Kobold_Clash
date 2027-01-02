@@ -2,6 +2,7 @@ from scripts.interface.inventory.move_items.combine_items import Combine_Items
 from scripts.interface.inventory.move_items.move_items import Move_Items
 from scripts.interface.inventory.move_items.move_items_rules import Moving_Items_Rules
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 
 DOUBLE_CLICK_TIME = 0.4 # Seconds
 
@@ -12,6 +13,7 @@ class Inventory_Mouse():
         self.game = game
         self.inventory = inventory
         self.was_pressed = False
+        self.double_click_cooldown_handler = Cooldown_Handler(DOUBLE_CLICK_TIME)
         self.Reset()
 
     # Forget the current click and drag
@@ -20,10 +22,10 @@ class Inventory_Mouse():
         self.item = None
         self.dragging = False
         self.clicked_item = None # Waiting for a double click
-        self.double_click_time = 0
+        self.double_click_cooldown_handler.Set_Cooldown(0)
 
     def Update(self, delta_time, offset):
-        self.double_click_time = max(0, self.double_click_time - delta_time)
+        self.double_click_cooldown_handler.Tick(delta_time)
         self.game.mouse.Menu_Mouse_Update()
 
         pressed = self.game.mouse.left_click
@@ -83,13 +85,13 @@ class Inventory_Mouse():
             slot.Activate_Item()
             return
 
-        if self.clicked_item is slot.item and self.double_click_time:
+        if self.clicked_item is slot.item and self.double_click_cooldown_handler.value > 0:
             self.clicked_item = None
             self.Move_Weapon(slot)
             return
 
         self.clicked_item = slot.item
-        self.double_click_time = DOUBLE_CLICK_TIME
+        self.double_click_cooldown_handler.Reset_Cooldown()
 
     # Moves a weapon between the weapon slots and the item slots
     def Move_Weapon(self, slot):

@@ -2,6 +2,7 @@ from scripts.entities.moving_entities.effects.effects_handler import Status_Effe
 from scripts.entities.moving_entities.effects.player.player_registry import EFFECTS_REGISTRY
 from scripts.entities.moving_entities.effects.player import load_all
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 from scripts.entities.moving_entities.player.effect_icon import Effect_Icon
 
 
@@ -20,7 +21,7 @@ class Player_Status_Effect_Handler(Status_Effect_Handler):
         self.x_pos = 20
         self.y_pos = 60
         self.y_pos_increment = 20
-        self.sound_cooldown = 0
+        self.sound_cooldown_handler = Cooldown_Handler(0.8)
 
         self.Initalise_Effect_Icons()
 
@@ -44,10 +45,7 @@ class Player_Status_Effect_Handler(Status_Effect_Handler):
                 self.Disable_Effect_Icon(icon)
 
     def Update_Sound_Cooldown(self, delta_time):
-        if not self.sound_cooldown:
-            return
-
-        self.sound_cooldown = max(0, self.sound_cooldown - delta_time)
+        self.sound_cooldown_handler.Tick(delta_time)
 
     def Set_Effect(self, effect_name, duration, permanent=False):
         try:
@@ -64,10 +62,10 @@ class Player_Status_Effect_Handler(Status_Effect_Handler):
             return False
 
     def Play_Sound_Effect(self, effect):
-        if self.sound_cooldown:
+        if self.sound_cooldown_handler.value > 0:
             return
 
-        self.sound_cooldown = 0.8
+        self.sound_cooldown_handler.Reset_Cooldown()
         sound = self.entity.game.sound_handler
         if not sound.Check_If_Sound_Exist(effect):
             sound.Play_Sound(keys.generic_effect, 0.3)

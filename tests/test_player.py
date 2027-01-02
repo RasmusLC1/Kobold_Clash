@@ -318,10 +318,10 @@ def test_movement_invulnerability_applied_during_roll_and_backstep(mock_game, pl
 ])
 def test_particle_spawn_timer_is_strictly_frame_rate_independent(mock_game, player, delta_time, expected_cooldown):
     """Guards particle emitters against engine speed differences and system lag."""
-    player.player_particle_cooldown = 0.5
+    player.player_particle_cooldown_handler.value = 0.5
     player.Spawn_Particles(delta_time)
     
-    assert player.player_particle_cooldown == pytest.approx(expected_cooldown)
+    assert player.player_particle_cooldown_handler.value == pytest.approx(expected_cooldown)
     mock_game.particle_handler.Activate_Particles.assert_not_called()
 
 

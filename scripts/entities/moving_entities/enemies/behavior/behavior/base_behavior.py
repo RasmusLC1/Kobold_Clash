@@ -16,7 +16,7 @@ class Base_Behavior:
     # Called when this behavior becomes active.
     def Enter(self):
         c_min, c_max = self.cooldown_range
-        self.manager.engagement_cooldown = random.randint(c_min, c_max)
+        self.manager.engagement_cooldown_handler.Set_Cooldown(random.randint(c_min, c_max))
         self.manager.max_distance = self.max_dist
         self.manager.attack_distance = self.attack_distance
         self.manager.retreat_options = self.retreat_opts

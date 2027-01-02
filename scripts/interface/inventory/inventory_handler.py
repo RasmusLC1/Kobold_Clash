@@ -6,6 +6,7 @@ from .utility.item_search import Item_Search
 from .utility.save_load import Save_Load
 from .utility.stacking import Stacking
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 
 FULL_MESSAGE_COOLDOWN = 1 # Seconds
 
@@ -23,7 +24,7 @@ class Inventory_Handler():
         self.mouse = Inventory_Mouse(game, self)
         self.keyboard_handler = Keyboard_Inventory(game, self.inventory)
         self.saved_data = {}
-        self.full_message_cooldown = 0
+        self.full_message_cooldown_handler = Cooldown_Handler(FULL_MESSAGE_COOLDOWN)
 
     def Save_Inventory_Data(self):
         self.saved_data = Save_Load.Save_Inventory_Data(self.inventory, self.equipment.active_slot.index)
@@ -35,7 +36,7 @@ class Inventory_Handler():
 
     # General Update function
     def Update(self, delta_time, offset=(0, 0)):
-        self.full_message_cooldown = max(0, self.full_message_cooldown - delta_time)
+        self.full_message_cooldown_handler.Tick(delta_time)
         for inventory_slot in self.inventory:
             inventory_slot.Update(delta_time)
 
@@ -96,9 +97,9 @@ class Inventory_Handler():
 
     # Has a cooldown since picking up is tried every frame while the key is held
     def Show_Full_Message(self):
-        if self.full_message_cooldown:
+        if self.full_message_cooldown_handler.value > 0:
             return
-        self.full_message_cooldown = FULL_MESSAGE_COOLDOWN
+        self.full_message_cooldown_handler.Reset_Cooldown()
         pos = self.game.player.rect().midtop
         self.game.text_box_handler.Spawn_Damage_Text((pos[0] - 8, pos[1]), None, keys.inventory_full)
 

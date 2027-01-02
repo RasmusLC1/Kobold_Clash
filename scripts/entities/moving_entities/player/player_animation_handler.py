@@ -1,5 +1,6 @@
 from scripts.entities.moving_entities.animation.animation_handler import Animation_Handler
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 import random
 import pygame
 
@@ -30,8 +31,8 @@ class Player_Animation_Handler(Animation_Handler):
     # Add player-specific animations to unified handler self.animations
     def Set_Animation_Values(self):
         self.animations.update({
-            keys.roll: {keys.num: 0, keys.num_max: 4, keys.cooldown: 0, keys.cooldown_max: 0.2},
-            keys.backstep: {keys.num: 0, keys.num_max: 4, keys.cooldown: 0, keys.cooldown_max: 0.2},
+            keys.roll: {keys.num: 0, keys.num_max: 4, keys.cooldown: Cooldown_Handler(0.2)},
+            keys.backstep: {keys.num: 0, keys.num_max: 4, keys.cooldown: Cooldown_Handler(0.2)},
         })
         # Player animation timings
         self.Set_Animation_Num_Max(keys.idle, 3)
