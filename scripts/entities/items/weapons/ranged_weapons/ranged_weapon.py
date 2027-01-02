@@ -59,9 +59,16 @@ class Ranged_Weapon(Weapon):
 
 
     # TODO: Charging the crossbow
-    def Set_Weapon_Charge(self, offset):
+    def Set_Weapon_Charge(self, delta_time, offset):
         print("IMPLEMENT SET WEAPON CHARGE")
         return
+
+    # Follows how long the mouse is held, and plays the sound once after 10 frames
+    def Update_Draw(self):
+        previous = self.is_charging
+        self.is_charging = self.game.mouse.hold_down_left
+        if previous < 10 <= self.is_charging:
+            self.game.sound_handler.Play_Sound(keys.bow_draw, 1)
 
         
     

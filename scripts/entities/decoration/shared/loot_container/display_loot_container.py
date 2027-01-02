@@ -1,5 +1,6 @@
 from scripts.entities.decoration.shared.loot_container.loot_container import Loot_Container
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.frame_rate import Frames
 import math
 
 # Spawns the items when player gets near and displays it
@@ -11,7 +12,7 @@ class Display_Loot_Container(Loot_Container):
 
         
     def Update(self, delta_time):
-        if not self.empty and self.Calculate_Distance():
+        if not self.empty and self.Calculate_Distance(delta_time):
             self.Drop_Loot()
             self.empty = True
         return super().Update(delta_time)
@@ -20,12 +21,12 @@ class Display_Loot_Container(Loot_Container):
         pass
 
 
-    def Calculate_Distance(self):
+    def Calculate_Distance(self, delta_time):
         if self.loot_component.empty:
             return
         
         if self.distance_cooldown > 0:
-            self.distance_cooldown -= 1
+            self.distance_cooldown -= Frames(delta_time)
             return False
         # Calculate distance and set the cooldown to the distance to avoid computation
         distance = math.sqrt((self.game.player.pos[0] - self.pos[0]) ** 2 + (self.game.player.pos[1] - self.pos[1]) ** 2)        

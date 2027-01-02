@@ -1,5 +1,6 @@
 from scripts.entities.items.weapons.projectiles.projectile import Projectile
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.frame_rate import Frames
 
 
 class Arrow(Projectile):
@@ -42,9 +43,10 @@ class Arrow(Projectile):
         if not self.shoot_speed:
             self.Initialise_Shooting(self.speed)
         # Use the stored direction to move the particle
+        distance = self.shoot_speed * Frames(delta_time)
         self.pos = list((
-            self.pos[0] + self.direction[0] * self.shoot_speed,
-            self.pos[1] + self.direction[1] * self.shoot_speed
+            self.pos[0] + self.direction[0] * distance,
+            self.pos[1] + self.direction[1] * distance
         ))
         entity = super().Shoot(delta_time)
         if entity:

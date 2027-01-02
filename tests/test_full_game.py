@@ -1,4 +1,5 @@
 # Runs the real game without mocks: generate a level, play it, save it, load it.
+import math
 import random
 from collections import Counter
 
@@ -7,6 +8,7 @@ import pytest
 
 from main import Game
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.frame_rate import FRAME_RATE
 from scripts.entities.decoration.decoration_spawning.select_floor_tiles import Select_Floor_Tiles
 from scripts.entities.decoration.crystal_caverns.crystal_fountain import Crystal_Fountain
 from scripts.entities.decoration.shared.bones.bones import Bones
@@ -14,6 +16,7 @@ from scripts.entities.decoration.shared.shrine.shrine_types import hunter_shrine
 from scripts.entities.entity.entities import PhysicsEntity
 from scripts.entities.items.weapons.close_combat.sceptre import Sceptre
 from scripts.entities.items.weapons.close_combat.staff import Staff
+from scripts.entities.items.weapons.magic_attacks.ice.ice_ball import Ice_Ball
 from scripts.entities.moving_entities.effects.player.player_registry import EFFECTS_REGISTRY
 from scripts.entities.moving_entities.effects.registry import EFFECT_REGISTRY
 from scripts.entities.moving_entities.enemies.ancient_tomb.dwellers.ghoul import Ghoul
@@ -622,3 +625,82 @@ def test_failed_map_leaves_nothing_behind_on_the_next_one(game, monkeypatch):
     kept = {id(tile) for tile in generator.offgrid_tiles}
     assert not any(id(tile) in kept for tile in failed_map)
 
+
+# ---- The game runs equally fast at any frame rate ----
+
+def run_seconds(game, fps, seconds, until=lambda: False):
+    """Runs the game at a frame rate, and returns how many seconds passed."""
+    game.delta_time = 1 / fps
+    for frame in range(round(seconds * fps)):
+        if until():
+            return frame / fps
+        game.state_machine.Game_Loop(1 / fps)
+    return seconds
+
+
+def measure_projectile(game, fps):
+    ball = Ice_Ball(game, tuple(game.player.pos), game.player, 1, 2, 100, pygame.Vector2(1, 0))
+    ball.Check_Tile = lambda pos: True # No walls
+    game.item_handler.Add_Item(ball)
+    run_seconds(game, fps, 0.5)
+    return ball.pos[0] - game.player.pos[0]
+
+
+def measure_movement(start):
+    def measure(game, fps):
+        game.tilemap.physics_rects_around = lambda pos: [] # No walls
+        x, y = game.player.pos
+        getattr(game.player.movement_handler, start)()
+        run_seconds(game, fps, 0.5)
+        return math.hypot(game.player.pos[0] - x, game.player.pos[1] - y)
+    return measure
+
+
+def measure_souls(game, fps):
+    game.player.souls = 500
+    game.player.Decrease_Souls(100)
+    seconds = run_seconds(game, fps, 5, until=lambda: not game.player.souls_to_remove)
+    assert game.player.souls == 400
+    return seconds
+
+
+def measure_mouse_hold(game, fps):
+    game.mouse.left_click = True
+    return run_seconds(game, fps, 5, until=lambda: game.mouse.hold_down_left >= 100)
+
+
+def measure_camera(game, fps):
+    game.scroll[0] -= 200
+    before = game.scroll[0]
+    run_seconds(game, fps, 0.1)
+    return game.scroll[0] - before
+
+
+@pytest.mark.parametrize("game", [1], indirect=True) # One level is enough
+@pytest.mark.parametrize("measure", [
+    pytest.param(measure_projectile, id="projectile"),
+    pytest.param(measure_movement("Roll_Forward"), id="roll"),
+    pytest.param(measure_movement("Dash"), id="dash"),
+    pytest.param(measure_souls, id="souls"),
+    pytest.param(measure_mouse_hold, id="mouse hold"),
+    pytest.param(measure_camera, id="camera"),
+])
+def test_speed_does_not_depend_on_the_frame_rate(game, measure):
+    remove_enemies_and_traps(game)
+    game.item_handler.Clear_Items()
+    pos = tuple(game.player.pos)
+    target = (pos[0] + 300, pos[1] + 200)
+    game.mouse.Player_Mouse_Update = lambda: setattr(game.mouse, "player_mouse", target)
+
+    results = {}
+    for fps in (FRAME_RATE, 30, 60, 240):
+        run_seconds(game, FRAME_RATE, 1) # Everything from the last run has to end first
+        game.player.Set_Position(pos)
+        game.player.Reset_Velocity()
+        game.mouse.left_click = False
+        run_seconds(game, FRAME_RATE, 0.5)
+        results[fps] = measure(game, fps)
+
+    expected = results[FRAME_RATE]
+    assert expected > 0
+    assert results == pytest.approx(dict.fromkeys(results, expected), rel=0.1)

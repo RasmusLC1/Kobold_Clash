@@ -1,7 +1,6 @@
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.frame_rate import FRAME_RATE
 import pygame
-
-FREEZE_FRAME_RATE = 144 # Freeze lengths are given in frames at this frame rate
 
 class Logic_Update():
     def __init__(self, game) -> None:
@@ -36,9 +35,9 @@ class Logic_Update():
           self.game.ray_caster.Update(delta_time)
           self.game.clatter.Update(delta_time)
 
-          self.game.mouse.Mouse_Update()
+          self.game.mouse.Mouse_Update(delta_time)
           self.game.text_box_handler.Update(delta_time)
-          self.game.noise_handler.Update()
+          self.game.noise_handler.Update(delta_time)
 
           self.game.ui_handler.Update(delta_time)
 
@@ -53,7 +52,7 @@ class Logic_Update():
 
 
     def Set_Freeze_Frame(self, frames):
-         self.freeze_frame = frames / FREEZE_FRAME_RATE
+         self.freeze_frame = frames / FRAME_RATE
 
             
     def Check_Keyboard_Input(self):

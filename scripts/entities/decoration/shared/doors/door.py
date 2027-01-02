@@ -29,7 +29,7 @@ class Door(Decoration):
         super().Update(delta_time)
         if not self.high_light_cooldown:
             return
-        self.high_light_cooldown -= delta_time
+        self.high_light_cooldown = max(0, self.high_light_cooldown - delta_time)
 
 
 

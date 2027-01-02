@@ -13,7 +13,7 @@ class Inventory_Item(Loot):
 
     def Update(self, delta_time):
         super().Update(delta_time)
-        if self.update_cooldown:
+        if self.update_cooldown > 0:
             self.update_cooldown -= delta_time
         else:
             self.update_cooldown = 5 # Check every 5 seconds

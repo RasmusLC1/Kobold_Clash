@@ -1,6 +1,7 @@
 from scripts.entities.items.weapons.magic_attacks.base_attacks.elemental_ball import Elemental_Ball
 from scripts.entities.items.weapons.magic_attacks.fire.fire_explosion import Fire_Explosion
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.cooldown_handler import Cooldown_Handler
 
 class Fire_Ball(Elemental_Ball):
     def __init__(self, game, pos, entity, damage, speed, special_attack, direction):
@@ -8,21 +9,19 @@ class Fire_Ball(Elemental_Ball):
         
         self.light_source = self.game.light_handler.Add_Light(self.pos, 5, self.tile)
         self.light_level = self.game.light_handler.Initialise_Light_Level(self.tile)
-        self.update_light_cooldown = 0
+        self.light_cooldown_handler = Cooldown_Handler(0.2)
 
 
-    def Update_Light(self):
-        if self.update_light_cooldown >= 30:
-            self.light_source.Move_Light(self.pos, self.tile)
-            self.update_light_cooldown = 0
+    def Update_Light(self, delta_time):
+        if not self.light_source: # Removed when it exploded
             return
-        
-        self.update_light_cooldown += 1
+        if self.light_cooldown_handler.Update_Cooldown(delta_time):
+            self.light_source.Move_Light(self.pos, self.tile)
 
 
     def Shoot(self, delta_time):
         super().Shoot(delta_time)
-        self.Update_Light()
+        self.Update_Light(delta_time)
 
     def Reset_Shot(self):
         fire_explosion = Fire_Explosion(self.game, self.pos, self.damage)

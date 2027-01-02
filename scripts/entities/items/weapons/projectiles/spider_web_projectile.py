@@ -20,7 +20,7 @@ class Spider_Web_Projectile(Projectile):
         if not self.shoot_speed:
             self.Initialise_Shooting(self.speed)
         if self.target_hit:
-            self.target_hit -= delta_time
+            self.target_hit = max(0, self.target_hit - delta_time)
             if not self.target_hit:
                 self.Set_Special_Attack(0)
             return

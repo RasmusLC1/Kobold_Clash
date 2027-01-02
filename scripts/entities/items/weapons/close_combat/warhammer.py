@@ -1,5 +1,6 @@
 from scripts.entities.items.weapons.weapon import Weapon
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.frame_rate import Frames
 
 class Warhammer(Weapon):
     def __init__(self, game, pos, damage_type = keys.blunt):
@@ -18,14 +19,15 @@ class Warhammer(Weapon):
             self.Reset_Special_Attack()
             return
         
-        self.special_attack -= 1
+        previous = self.special_attack
+        self.special_attack -= Frames(self.game.delta_time)
         self.Smash_Attack_Effect()
-        self.Smash_Attack()
+        # Hit once, halfway through the attack
+        if previous > self.max_charge_time // 2 >= self.special_attack:
+            self.Smash_Attack()
 
         
     def Smash_Attack(self):
-        if self.special_attack != self.max_charge_time // 2:
-            return
         damage_holder = self.damage
         self.damage = 1 # quarter damage on stun
         # Stun nearby enemies

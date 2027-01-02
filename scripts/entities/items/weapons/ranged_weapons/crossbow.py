@@ -14,7 +14,7 @@ class Crossbow(Ranged_Weapon):
         
 
     # Charging the crossbow
-    def Set_Weapon_Charge(self, offset):
+    def Set_Weapon_Charge(self, delta_time, offset):
         if not self.entity:
             return
         
@@ -22,11 +22,7 @@ class Crossbow(Ranged_Weapon):
             self.Enemy_Shooting()
             return
 
-        self.is_charging = self.game.mouse.hold_down_left
-        
-        if self.is_charging == 10:
-            self.game.sound_handler.Play_Sound(keys.bow_draw, 1)
-
+        self.Update_Draw()
         if not self.is_charging or self.is_charging > self.max_charge_time:
             return
         if self.ready_to_shoot:

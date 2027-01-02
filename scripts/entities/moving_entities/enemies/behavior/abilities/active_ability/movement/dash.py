@@ -1,6 +1,7 @@
 from scripts.entities.moving_entities.enemies.behavior.abilities.active_ability.active_ability import Active_Ability
 from scripts.entities.moving_entities.enemies.behavior.abilities.registry import register_ability
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.frame_rate import FRAME_RATE
 import pygame
 import math
 
@@ -62,8 +63,8 @@ class Dash(Active_Ability):
         if not self.target_pos:
             return
          
-        self.entity.velocity[0] = self.dash_velocity.x * delta_time * self.entity.max_speed
-        self.entity.velocity[1] = self.dash_velocity.y * delta_time * self.entity.max_speed
+        self.entity.velocity[0] = self.dash_velocity.x * self.entity.max_speed / FRAME_RATE
+        self.entity.velocity[1] = self.dash_velocity.y * self.entity.max_speed / FRAME_RATE
         
         # Check for arrival
         distance = self._Check_Distance(self.target_pos)

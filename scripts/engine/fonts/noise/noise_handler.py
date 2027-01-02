@@ -10,9 +10,9 @@ class Noise_Handler():
         self.noise_pool = []
 
 
-    def Update(self):
+    def Update(self, delta_time):
         for noise_symbol in self.active_noise_symbols:
-            if not noise_symbol.Update():
+            if not noise_symbol.Update(delta_time):
                 self.Remove_Noise_Symbol_From_Active(noise_symbol)
 
     def Activate(self, pos):

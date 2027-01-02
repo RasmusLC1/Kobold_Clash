@@ -1,6 +1,7 @@
 from scripts.entities.items.weapons.projectiles.projectile import Projectile
 import pygame
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.frame_rate import Frames
 
 class Elemental_Ball(Projectile):
     def __init__(self, game, pos, entity, type, damage, speed, range, damage_type, shoot_distance, special_attack, direction):
@@ -23,7 +24,7 @@ class Elemental_Ball(Projectile):
         if not self.shoot_speed:
             self.Initialise_Shooting(self.speed)       
 
-        self.rotate += 5
+        self.rotate += 5 * Frames(delta_time)
         super().Shoot(delta_time)
 
     def Reset_Shot(self):

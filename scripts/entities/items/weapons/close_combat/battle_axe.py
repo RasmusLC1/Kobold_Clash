@@ -1,6 +1,7 @@
 from scripts.entities.items.weapons.weapon import Weapon
 import math
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.frame_rate import Frames
 
 
 class Battle_Axe(Weapon):
@@ -26,10 +27,11 @@ class Battle_Axe(Weapon):
         if not self.spin_countdown:
             self.spin_index = min(self.spin_index + 1, 3)
 
+        frames = Frames(self.game.delta_time)
         self.spin_countdown -= 1
-        self.rotate += 10
+        self.rotate += 10 * frames
         self.Spin_Attack()
-        self.special_attack -= 1
+        self.special_attack -= frames
         self.Spin_Attack_Effect()
     
     def Spin_Attack(self):

@@ -102,8 +102,8 @@ class Awakening():
             INCREASE_ASCENSION : self.Set_Awakening_Level,
         }
 
-    def Update(self):
-        self.spawn_enemies.Update_Enemy_Queue()
+    def Update(self, delta_time):
+        self.spawn_enemies.Update_Enemy_Queue(delta_time)
 
     def Set_Awakening_Level(self, new_awakening_level):
         if self.awakening_cooldown > 0:

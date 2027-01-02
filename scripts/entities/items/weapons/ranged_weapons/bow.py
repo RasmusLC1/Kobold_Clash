@@ -12,7 +12,7 @@ class Bow(Ranged_Weapon):
 
 
     # Charging the crossbow
-    def Set_Weapon_Charge(self, offset):
+    def Set_Weapon_Charge(self, delta_time, offset):
         if not self.entity:
             return
         if self.entity.category == keys.enemy:
@@ -20,16 +20,12 @@ class Bow(Ranged_Weapon):
             return
 
 
-        self.is_charging = self.game.mouse.hold_down_left
+        self.Update_Draw()
 
         if not self.is_charging and self.ready_to_shoot:
             self.Set_Attack()
             self.ready_to_shoot = False
             return
-
-        
-        if self.is_charging == 10:
-            self.game.sound_handler.Play_Sound(keys.bow_draw, 1)
 
         if not self.is_charging:
             return

@@ -70,15 +70,15 @@ class Spawn_Enemies(Awakening_Function):
         self.max_enemies = 5
         self.Set_Awakening_Level(0)
 
-    def Update_Enemy_Queue(self):
+    def Update_Enemy_Queue(self, delta_time):
         if self.enemy_spawn_cooldown:
-            self.enemy_spawn_cooldown -= 1
+            self.enemy_spawn_cooldown = max(0, self.enemy_spawn_cooldown - delta_time)
             return
 
         if not self.enemies_to_spawn:
             return
         
-        self.enemy_spawn_cooldown = 60
+        self.enemy_spawn_cooldown = 0.4 # Seconds
         self.Spawn_Enemy()
     
     def Spawn_Enemy(self):

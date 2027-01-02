@@ -14,7 +14,7 @@ class UI():
         self.Update_Animation(delta_time)
 
     def Update_Animation(self, delta_time, movement=(0, 0)):
-        if not self.cooldown:
+        if self.cooldown <= 0:
             if self.animation >= self.max_animation:
                 self.animation = 0
             else:

@@ -1,5 +1,6 @@
 import pygame
 from scripts.engine.keys.keys import keys
+from scripts.engine.utility.frame_rate import Frames
 
 class Mouse_Handler:
     def __init__(self, game):
@@ -10,13 +11,13 @@ class Mouse_Handler:
         self.mpos = (0, 0)  # Mouse position with offset
         self.player_mouse = (0, 0)  # Mouse position without offset
         self.menu_mouse = (0, 0) # Mouse without renderscale
-        self.hold_down_left = 0  # Left mouse button hold down time in ticks
-        self.hold_down_right = 0  # Right mouse button hold down time in ticks
+        self.hold_down_left = 0  # Left mouse button hold down time in frames
+        self.hold_down_right = 0  # Right mouse button hold down time in frames
 
     # Mouse inputs that need to be updated for each frame
-    def Mouse_Update(self):
-        self.Hold_Down_Left()
-        self.Hold_Down_Right()
+    def Mouse_Update(self, delta_time):
+        self.Hold_Down_Left(delta_time)
+        self.Hold_Down_Right(delta_time)
         self.Player_Mouse_Update()
 
 
@@ -48,16 +49,16 @@ class Mouse_Handler:
 
 
     # Hold down left click timers
-    def Hold_Down_Left(self):
+    def Hold_Down_Left(self, delta_time):
         if self.left_click:
-            self.hold_down_left += 1
+            self.hold_down_left += Frames(delta_time)
         elif not self.left_click and self.hold_down_left:
             self.hold_down_left = 0
 
     # Hold down right click timers
-    def Hold_Down_Right(self):
+    def Hold_Down_Right(self, delta_time):
         if self.right_click:
-            self.hold_down_right += 1
+            self.hold_down_right += Frames(delta_time)
         elif not self.right_click and self.hold_down_right:
             self.hold_down_right = 0
 

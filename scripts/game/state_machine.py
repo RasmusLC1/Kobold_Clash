@@ -90,7 +90,7 @@ class State_Machine():
         self.Set_State('run_game')
 
     def Game_Loop(self, delta_time):
-        self.game.camera_update.Camera_Scroll()
+        self.game.camera_update.Camera_Scroll(delta_time)
         self.game.renderer.Render()
         self.game.logic_update.Update(delta_time)
 

@@ -23,7 +23,7 @@ class Lava(Trap):
 
 
     def Spawn_Fire_Particle(self, delta_time):
-        if not self.fire_particle_cooldown:
+        if self.fire_particle_cooldown <= 0:
             self.fire_particle_cooldown = random.uniform(1, 2)
             self.game.particle_handler.Activate_Particles(random.randint(1, 2), keys.fire_particle, self.rect().center)
 

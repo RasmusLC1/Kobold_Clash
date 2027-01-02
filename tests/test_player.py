@@ -1,5 +1,6 @@
 from unittest.mock import MagicMock
 from scripts.engine.utility.rect_handler import Rect_Handler
+from scripts.engine.utility.frame_rate import FRAME_RATE
 
 import pytest
 import pygame
@@ -212,7 +213,7 @@ def test_update_souls_to_remove_step_drain(player, mock_game):
     player.souls = 100
     player.souls_to_remove = 5
     
-    player.Update_Souls_To_Remove()
+    player.Update_Souls_To_Remove(1 / FRAME_RATE)
     assert player.souls == 99
     assert player.souls_to_remove == 4
     mock_game.particle_handler.Activate_Particles.assert_called_once()
@@ -259,7 +260,7 @@ def test_player_movement_stamina_cooldown_ticks(mock_game, player):
     movement = Player_Movement(mock_game, player)
     movement.stamina = 10
     
-    movement.Update_Stamina()
+    movement.Update_Stamina(1 / FRAME_RATE)
     assert movement.stamina == 9
 
 
